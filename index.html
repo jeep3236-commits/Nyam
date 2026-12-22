@@ -470,9 +470,9 @@ function drawFace(c,L,e,dark,mz,blink){
     x.save();if(eye==='droop'||lidded){x.beginPath();const y=eye==='droop'?-20:-8,t=eye==='droop'?34:8;x.moveTo(p-70,ey+y+(i?-t:t));x.lineTo(p+70,ey+y+(i?t:-t));x.lineTo(p+70,ey+90);x.lineTo(p-70,ey+90);x.clip()}
     /* 테두리 없이 눈동자 색만, 안광은 은은하게 하나 */
     const deep=dark||mask,base=deep&&lowC?mix(L.eyec,'#f3e6d8',.78):L.eyec,pup=mix(base,'#1d1620',lumOf(base)<.3?.45:.72);
-    shape(0);x.clip();const gr=x.createLinearGradient(0,ey-h1,0,ey+h1);gr.addColorStop(0,mix(base,'#1d1620',.3));gr.addColorStop(.75,base);x.fillStyle=eye==='bean'||eye==='sharp'?base:gr;x.fillRect(0,0,W,W);
-    if(eye!=='bean'&&eye!=='sharp'){x.fillStyle=pup;el(q,ey+3,w1*.48,h1*.56);x.fill()}
-    if(eye!=='sharp'){x.fillStyle='#fff';x.globalAlpha=eye==='bean'?.7:.78;const hr=eye==='bean'?5:7;el(q+w1*.28,ey+(lidded?h1*.1:-h1*.3),hr,hr*1.1);x.fill();x.globalAlpha=1}
+    shape(0);x.clip();const gr=x.createLinearGradient(0,ey-h1,0,ey+h1);gr.addColorStop(0,mix(base,'#1d1620',.3));gr.addColorStop(.75,base);x.fillStyle=eye==='bean'?base:gr;x.fillRect(0,0,W,W);
+    if(eye!=='bean'){x.fillStyle=pup;el(q,ey+3,w1*(eye==='sharp'?.34:.48),h1*.56);x.fill()}
+    x.fillStyle='#fff';x.globalAlpha=eye==='bean'?.7:.78;const hr=eye==='bean'?5:7;el(q+w1*.28,ey+(lidded?h1*.1:-h1*.3),hr,hr*1.1);x.fill();x.globalAlpha=1;
     x.restore();
     x.beginPath();x.lineWidth=9;if(!deep){if(lidded&&eye!=='droop'){x.moveTo(q-s*(w1+7),ey-3);x.lineTo(q+s*(w1+7),ey-13);x.stroke()}else if(eye==='droop'){x.moveTo(p-s*(w1+7),ey+1);x.quadraticCurveTo(p-s*4,ey-26,p+s*(w1+2),ey-37);x.stroke()}}
     x.lineWidth=12;x.strokeStyle=ink;x.beginPath();
