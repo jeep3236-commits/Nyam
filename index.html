@@ -35,14 +35,21 @@ button{cursor:pointer;min-height:44px;border:0}
 .bub.on{opacity:1}
 .zz{position:fixed;left:0;top:0;color:#fff;font:400 24px Jua,sans-serif;opacity:0;pointer-events:none;text-shadow:0 1px 5px #0007}
 #cap{position:fixed;left:20px;right:20px;bottom:178px;margin:0 auto;max-width:560px;color:#fff;font-weight:500;font-size:17px;text-align:center;text-shadow:0 1px 6px #000b;word-break:keep-all;text-wrap:balance;pointer-events:none}
-#bar{position:fixed;left:0;right:0;bottom:14px;display:grid;gap:8px;justify-items:center;padding:0 14px}
-#dots{display:flex;justify-content:center;width:min(380px,100%)}
-#dots button{flex:1;background:none;padding:0;min-height:30px}
-#dots b{display:block;height:5px;margin:0 2px;border-radius:3px;background:#ffffff66}
-#dots .past b{background:#ffffffc0}#dots .now b{background:#ffd36b}
+#bar{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:grid;gap:4px;justify-items:center;padding:0 14px}
+#time{display:flex;align-items:center;gap:10px;width:min(560px,100%);color:#fff;font-size:14px;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #0008}
+#time span{min-width:34px;text-align:center}
+#track{position:relative;flex:1;height:44px;touch-action:none;cursor:pointer}
+#line{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:#ffffff59;overflow:hidden}
+#fill{height:100%;width:0;background:#ffd36b}
+#marks i{position:absolute;top:17px;width:3px;height:10px;margin-left:-1.5px;border-radius:2px;background:#fff}
+#seek{position:absolute;inset:0;width:100%;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;pointer-events:none}
+#seek::-webkit-slider-runnable-track{background:none;height:44px}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:11px;border-radius:50%;background:#fff;border:5px solid #ffd36b;box-shadow:0 2px 6px #0006}
+#seek::-moz-range-track{background:none}#seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:5px solid #ffd36b}
 #btns{display:flex;gap:6px}
 #btns button{background:#ffffff2e;color:#fff;border-radius:22px;min-width:48px;padding:0 13px;white-space:nowrap;backdrop-filter:blur(8px)}
-#menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(340px,100%)}
+#btns #play{min-width:64px;background:#fff;color:var(--ink)}
+#menu{margin-top:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(340px,100%)}
 #menu button{background:#fff;border-radius:22px;font-weight:700;white-space:nowrap;padding:0 6px}
 #menu #open{background:var(--red);color:#fff}
 #btns svg{width:20px;height:20px;fill:currentColor;display:block;margin:auto}
@@ -55,7 +62,7 @@ button{cursor:pointer;min-height:44px;border:0}
 <div class="bub" id="b1"><small></small><span></span><i></i></div>
 <div class="zz" id="z0">z Z</div><div class="zz" id="z1">z Z</div>
 <p id="cap" aria-live="polite"></p>
-<nav id="bar"><div id="dots"></div><div id="btns">
+<nav id="bar"><div id="time"><span id="now">0:00</span><div id="track"><div id="line"><div id="fill"></div></div><div id="marks"></div><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="재생 위치"></div><span id="all">0:00</span></div><div id="btns">
 <button id="prev" aria-label="이전 장면"><svg viewBox="0 0 20 20"><path d="M4 3h3v14H4zM17 3v14L8 10z"/></svg></button>
 <button id="play" aria-label="일시정지"><svg viewBox="0 0 20 20"><path id="pp" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
 <button id="next" aria-label="다음 장면"><svg viewBox="0 0 20 20"><path d="M13 3h3v14h-3zM3 3v14l9-7z"/></svg></button>
@@ -569,17 +576,18 @@ const ca=new T.Color(),cb=new T.Color();let hour=8;
 function light(h){let i=0;while(i<SKY.length-2&&h>=SKY[i+1][0])i++;const a=SKY[i],b=SKY[i+1],k=(h-a[0])/(b[0]-a[0]);S.background.copy(ca.set(a[1])).lerp(cb.set(b[1]),k);S.fog.color.copy(S.background);const hi=a[2]+(b[2]-a[2])*k,su=a[3]+(b[3]-a[3])*k;hemi.intensity=hi;sun.intensity=su;sun.color.copy(ca.set(a[4])).lerp(cb.set(b[4]),k);hemi.color.copy(S.background).lerp(cb.set('#ffffff'),.55);const n=Math.max(0,Math.min(1,(1.65-hi)/.7));glow.forEach(l=>l.intensity=l.userData.i*(.25+n*1.1));shadeM.emissiveIntensity=.2+n;lit.emissiveIntensity=.25+n;post.intensity=9*n;return n}
 
 let ux=0,uy=0,drag=null;const st=$('stage');
-st.onpointerdown=e=>{drag=[e.clientX,e.clientY,ux,uy];st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(!drag)return;ux=Math.max(-1.1,Math.min(1.1,drag[2]-(e.clientX-drag[0])*.006));uy=Math.max(-.22,Math.min(.6,drag[3]+(e.clientY-drag[1])*.004))};st.onpointerup=st.onpointercancel=()=>drag=null;
+st.onpointerdown=e=>{drag=[e.clientX,e.clientY,ux,uy];st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(!drag)return;ux=Math.max(-1.1,Math.min(1.1,drag[2]-(e.clientX-drag[0])*.006));uy=Math.max(-.22,Math.min(.6,drag[3]+(e.clientY-drag[1])*.004))};st.onpointerup=e=>{if(drag&&dress<0&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<8)setPause(!paused);drag=null};st.onpointercancel=()=>drag=null;
 const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;if(dress>=0)cam.setViewOffset(w,h,0,h*(dress===2?.31:.255),w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 const look3=new T.Vector3(),camP=new T.Vector3(),v=new T.Vector3();let snap=true,shown=-1,last=0,clock=0,pbeat=null,threw=false;
-api={size,remake:i=>i===undefined?pets.forEach(p=>p.make()):pets[i].make(),snap:()=>{snap=true},step};
-function step(dt){
-  clock+=dt;const sc=dress>=0?{spot:'window',hour:10,beats:[]}:show[si],b=sc.beats[bi];if(!paused)bt+=dt;
+api={jump:()=>{jump=true},size,remake:i=>i===undefined?pets.forEach(p=>p.make()):pets[i].make(),snap:()=>{snap=true},step};
+let jump=false;
+function step(real){let dt=paused&&dress<0?0:real;
+  clock+=dt;const sc=dress>=0?{spot:'window',hour:10,beats:[]}:show[si],b=sc.beats[bi];if(!paused&&!scrub)bt+=dt;
   if(b!==pbeat){pbeat=b;threw=false;ballT=-1;ball.visible=false}
   if(snap){ux=uy=0;hour=sc.hour;room.visible=sc.spot!=='yard';yard.visible=!room.visible;sun.position.set((room.visible?SPOT[sc.spot]:0)+3.5,7.5,6);sun.target.position.set(room.visible?SPOT[sc.spot]:0,0,0)}
   const n=light(hour),bed=sc.spot==='bed',cx=room.visible?SPOT[sc.spot]:0;
   const asleep=[];
-  pets.forEach((P,i)=>{const o=target(i,sc,b,bt,clock),k=snap?1:1-Math.exp(-dt*7),q=P.pose;for(const a in q)q[a]+=(o.p[a]-q[a])*k;
+  pets.forEach((P,i)=>{const o=target(i,sc,b,bt,clock),k=snap||jump?1:1-Math.exp(-dt*7),q=P.pose;for(const a in q)q[a]+=(o.p[a]-q[a])*k;
     const g=P.g;g.position.set(q.x,q.y,q.z);g.rotation.set(q.pit,q.yaw,q.rol);P.body.scale.set((2-q.sq)*1.14,q.sq*.95,(2-q.sq)*1.14);P.head.rotation.set(q.hp,q.hy,q.hr);
     P.arms[0].rotation.set(-q.al,0,-q.oz);P.arms[1].rotation.set(-q.ar,0,q.oz);P.legs.forEach(l=>l.rotation.x=-q.leg);P.tail.rotation.y=Math.sin(clock*(o.f==='happy'?9:2.4)+i)*.35;P.ears.forEach((e,j)=>e.rotation.z=e.userData.z+(Math.sin(clock*1.3+j*2+i)>.96?.13:0));
     P.bl-=dt;if(P.bl<-.13)P.bl=2+Math.random()*3;P.setFace(o.f);P.arms.forEach(a=>a.visible=!(bed&&o.sleep));P.scarf.visible=dress<0&&(sc.spot==='yard'||sc.spot==='door');P.hat.visible=sc.spot==='tree';P.mug.visible=!!o.mugOn;P.box.visible=!!o.boxOn;asleep[i]=o.sleep});
@@ -589,8 +597,8 @@ function step(dt){
   bulbs.forEach((m,i)=>m.emissiveIntensity=(.35+n*.9)*(.6+.4*Math.sin(clock*2.2+i*1.7)));
   const a=sg.attributes.position,inR=room.visible;for(let i=0;i<N;i++){sp[i*3+1]-=dt*(.65+(i%7)*.09);sp[i*3]+=Math.sin(clock+i)*dt*.16;if(sp[i*3+1]<0)sp[i*3+1]=11}a.needsUpdate=true;snow.position.set(cx,0,inR?-12.6:-3);
   const asp=cam.aspect,ds=(dress===2?11.2:dress>=0?10.4:bed?9.3:9.7)*Math.max(1,Math.min(1.5,.56/asp)),el=(bed?.62:sc.spot==='yard'?.17:.2)+uy,az=(bed?.12:Math.sin(clock*.12)*.1)+ux;
-  look3.set(cx+(dress===2?0:dress>=0?(dress?.79:-.79):0),bed?.75:1.12,bed?-.05:.3);v.set(cx+Math.sin(az)*Math.cos(el)*ds,look3.y+Math.sin(el)*ds,look3.z+Math.cos(az)*Math.cos(el)*ds);if(snap)camP.copy(v);else camP.lerp(v,1-Math.exp(-dt*8));cam.position.copy(camP);cam.lookAt(look3);
-  snap=false;R.render(S,cam);
+  look3.set(cx+(dress===2?0:dress>=0?(dress?.79:-.79):0),bed?.75:1.12,bed?-.05:.3);v.set(cx+Math.sin(az)*Math.cos(el)*ds,look3.y+Math.sin(el)*ds,look3.z+Math.cos(az)*Math.cos(el)*ds);if(snap)camP.copy(v);else camP.lerp(v,1-Math.exp(-real*8));cam.position.copy(camP);cam.lookAt(look3);
+  snap=jump=false;R.render(S,cam);
   const W=innerWidth,Hh=innerHeight,min=$('head').offsetHeight+22;
   pets.forEach((P,i)=>{P.head.getWorldPosition(v);v.y+=bed&&asleep[i]?.95:P.g.rotation.x>.8?.7:look[i].kind==='rabbit'||look[i].kind==='kangaroo'?1.5:1.2;v.project(cam);const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh,el=$('b'+i),bw=el.offsetWidth,bh=el.offsetHeight,on=b&&b.w===i&&b.txt;el.classList.toggle('on',!!on);
     const bx=Math.max(10,Math.min(W-bw-10,x-bw/2)),by=Math.max(min,Math.min(Hh-bh-250,y-bh-12));el.style.transform=`translate(${bx}px,${by}px)`;el.lastElementChild.style.left=Math.max(26,Math.min(bw-26,x-bx))+'px';
@@ -601,14 +609,22 @@ if(!/shot/.test(location.hash))requestAnimationFrame(raf);
 
 /* ---------- 진행 ---------- */
 let key='';
-function tick(){if(dress>=0)return;const b=show[si].beats[bi];if(bt>b.t){if(bi<show[si].beats.length-1){keep();bi++;bt=0}else go((si+1)%show.length)}ui()}
+function tick(){if(dress>=0)return;clockUi();if(scrub){ui();return}const b=show[si].beats[bi];if(bt>b.t){if(bi<show[si].beats.length-1){keep();bi++;bt=0}else go((si+1)%show.length)}ui()}
 function keep(){const s=show[si],b=s.beats[bi];s.keep=s.keep||[null,null];if(b.w>=0&&b.acts&&b.acts.length){const a=b.acts.at(-1);if(['sleep','lean','eat','fall'].includes(a))s.keep[b.w]=a==='fall'?null:a}}
 let going=0;
 function go(i){clearTimeout(going);show[i].keep=null;$('fade').style.opacity=1;const p=paused;bt=-9;going=setTimeout(()=>{si=i;bi=0;bt=0;if(api)api.snap();$('fade').style.opacity=0;ui()},340)}
 function ui(){if(dress>=0)return;const s=show[si],b=s.beats[bi],k=si+'/'+bi+'/'+show.length+nm(0)+nm(1)+isDemo;if(k===key)return;key=k;$('title').textContent=s.title;$('when').textContent=(isDemo?'예시 이야기':'')+(isDemo&&s.when?', ':'')+s.when;$('cap').textContent=b.cap||'';
   if(b.w>=0){const e=$('b'+b.w);e.className='bub'+(b.k==='think'?' think':'');e.children[0].textContent=nm(b.w)+({think:' 속마음',talk:' 잠꼬대',gift:'의 선물',note:'의 한 줄 평'}[b.k]||'');e.children[1].textContent=b.txt}
-  [...$('dots').children].forEach((d,i)=>d.className=i<si?'past':i===si?'now':'')}
-function dots(){$('dots').replaceChildren(...show.map((s,i)=>{const b=document.createElement('button');b.append(document.createElement('b'));b.setAttribute('aria-label',(i+1)+'번째 장면');b.onclick=()=>go(i);return b}))}
+  }
+const long=i=>show[i].beats.reduce((a,b)=>a+b.t,0),before=i=>show.slice(0,i).reduce((a,_,j)=>a+long(j),0),mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+let total=1,scrub=false;
+function dots(){total=before(show.length);$('seek').max=total;$('all').textContent=mmss(total);$('marks').replaceChildren(...show.slice(1).map((_,i)=>{const m=document.createElement('i');m.style.left=before(i+1)/total*100+'%';return m}));clockUi()}
+function clockUi(){const p=Math.min(total,before(si)+show[si].beats.slice(0,bi).reduce((a,b)=>a+b.t,0)+Math.max(0,Math.min(bt,show[si].beats[bi].t)));$('seek').value=p;$('fill').style.width=p/total*100+'%';$('now').textContent=mmss(p);$('seek').setAttribute('aria-valuetext',mmss(p)+', '+show[si].title)}
+function seek(p){p=Math.max(0,Math.min(total-.05,p));clearTimeout(going);$('fade').style.opacity=0;let i=0;while(i<show.length-1&&p>=long(i)){p-=long(i);i++}
+  const other=i!==si;si=i;show[i].keep=null;bi=0;while(bi<show[i].beats.length-1&&p>=show[i].beats[bi].t){p-=show[i].beats[bi].t;keep();bi++}bt=p;if(api){if(other)api.snap();api.jump()}ui();clockUi()}
+{const tr=$('track'),at=e=>{const q=tr.getBoundingClientRect();seek((e.clientX-q.left)/q.width*total)};
+tr.onpointerdown=e=>{scrub=true;tr.setPointerCapture(e.pointerId);at(e)};tr.onpointermove=e=>{if(scrub)at(e)};tr.onpointerup=tr.onpointercancel=()=>{scrub=false};
+$('seek').oninput=()=>seek(+$('seek').value)}
 const wearIt=d=>{d.looks.forEach((l,i)=>{Object.assign(look[i],l);if(d.names[i])look[i].name=''});api&&api.remake()};
 function load(d,demo){data=d;show=script(d);isDemo=demo;si=bi=bt=0;key='';dots();setPause(false);go(0);looks()}
 function setPause(v){paused=v;$('pp').setAttribute('d',v?'M5 3v14l12-7z':'M4 3h4v14H4zM12 3h4v14h-4z');$('play').setAttribute('aria-label',v?'재생':'일시정지')}
@@ -683,7 +699,7 @@ function start(h){const s=h&&h.look?h:store.get();
 window.claude?.hot?.snapshot(state);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 if(window.claude?.use)window.claude.use('sample').then(s=>{ask=s;if(!$('gate').hidden)check()}).catch(()=>{});
-window.__t={setOwn:v=>{own=v},writeLook,nm,oocText,look,dressUp,remake:()=>api.remake(),parse,script,OOC,set(i,j,t){si=i;bi=j;bt=t||0;show[i].keep=null;for(let k=0;k<j;k++){bi=k;keep()}bi=j;api.snap();key='';ui()},step:d=>api.step(d),get show(){return show}};
+window.__t={DEMO,tick,seek,setPause,pos:()=>[si,bi,+bt.toFixed(2),paused],total:()=>total,setOwn:v=>{own=v},writeLook,nm,oocText,look,dressUp,remake:()=>api.remake(),parse,script,OOC,set(i,j,t){si=i;bi=j;bt=t||0;show[i].keep=null;for(let k=0;k<j;k++){bi=k;keep()}bi=j;api.snap();key='';ui()},step:d=>api.step(d),get show(){return show}};
 }
 </script>
 </body>
