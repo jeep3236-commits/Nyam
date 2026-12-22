@@ -42,7 +42,7 @@ button{cursor:pointer;min-height:44px;border:0}
 #dots .past b{background:#ffffffc0}#dots .now b{background:#ffd36b}
 #btns{display:flex;gap:6px}
 #btns button{background:#ffffff2e;color:#fff;border-radius:22px;min-width:48px;padding:0 13px;white-space:nowrap;backdrop-filter:blur(8px)}
-#menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(400px,100%)}
+#menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(340px,100%)}
 #menu button{background:#fff;border-radius:22px;font-weight:700;white-space:nowrap;padding:0 6px}
 #menu #open{background:var(--red);color:#fff}
 #btns svg{width:20px;height:20px;fill:currentColor;display:block;margin:auto}
@@ -59,7 +59,7 @@ button{cursor:pointer;min-height:44px;border:0}
 <button id="prev" aria-label="이전 장면"><svg viewBox="0 0 20 20"><path d="M4 3h3v14H4zM17 3v14L8 10z"/></svg></button>
 <button id="play" aria-label="일시정지"><svg viewBox="0 0 20 20"><path id="pp" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
 <button id="next" aria-label="다음 장면"><svg viewBox="0 0 20 20"><path d="M13 3h3v14h-3zM3 3v14l9-7z"/></svg></button>
-</div><div id="menu"><button id="cpo">OOC 복사</button><button id="open">붙여넣기</button><button id="deco">꾸미기</button></div></nav>
+</div><div id="menu"><button id="open">OOC 화면</button><button id="deco">꾸미기</button></div></nav>
 <p id="fail" hidden>이 브라우저에서는 3D 화면을 열 수 없어요. 크롬이나 사파리로 열어 주세요.</p>
 
 <style>
@@ -85,25 +85,31 @@ textarea{resize:vertical;line-height:1.5}
 .acts .go{background:var(--red);color:#fff;font-weight:700;flex-basis:100%}
 .acts button:disabled{opacity:.55}
 </style>
-<section id="copysheet" class="sheet" hidden aria-label="OOC 복사">
-<div class="top"><h2>OOC 복사</h2><button id="cclose">닫기</button></div>
-<p>골라서 복사한 뒤, 하던 AI 채팅창에 그대로 보내세요. 캐릭터 외형도 OOC에 함께 들어가요.</p>
-<div><label id="l-mood" style="margin-bottom:5px">분위기</label><div class="chips" id="mood" role="group" aria-labelledby="l-mood"></div></div>
+<style>
+#gate{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;padding-top:33dvh}
+#panel{position:static;max-height:none;min-height:67dvh;overflow:visible;align-content:start;gap:14px;padding-bottom:36px}
+#panel summary{cursor:pointer;min-height:44px;line-height:44px;text-align:center;color:var(--pine);font-weight:700}#panel .in{display:grid;gap:14px}
+#panel hr{width:100%;border:0;border-top:1.5px dashed var(--line);margin:0}
+#ooc{background:#f7f2ec;font-size:15px}
+</style>
+<main id="gate" hidden><section id="panel" class="sheet" aria-label="OOC">
+<div class="top"><h2>1. OOC 복사하기</h2><button id="close" hidden>닫기</button></div>
+<textarea id="ooc" rows="5" readonly aria-label="OOC 요청문"></textarea>
+<div class="acts"><button class="go" id="copy">OOC 복사하기</button></div>
+<details><summary>분위기, 캐릭터 외형 바꾸기</summary><div class="in"><div><label id="l-mood" style="margin-bottom:5px">분위기</label><div class="chips" id="mood" role="group" aria-labelledby="l-mood"></div></div>
 <div><label id="l-own" style="margin-bottom:5px">캐릭터 외형</label><div class="chips" id="own" role="group" aria-labelledby="l-own"></div></div>
-<textarea id="ooc" rows="8" readonly aria-label="OOC 요청문"></textarea>
-<div class="acts"><button class="go" id="copy">OOC 복사하기</button><button id="topaste">답변 받았어요, 붙여넣기로</button></div>
-</section>
-<section id="sheet" class="sheet" hidden aria-label="붙여넣기">
-<div class="top"><h2>OOC 붙여넣기</h2><button id="close">닫기</button></div>
-<p>채팅에서 받은 답변을 통째로 붙여넣으면 두 캐릭터가 그대로 연기해요.</p>
-<textarea id="txt" rows="9" aria-label="OOC 답변" placeholder="❄️ [아침 8시 | 창가] 첫눈 신고&#10;🎬 상황: …&#10;🐾 NPC 행동: …"></textarea>
+<div class="acts" id="own2" hidden><button id="gdeco">캐릭터 꾸미러 가기</button></div></div></details>
+<hr>
+<h2 id="step2">2. 답변 붙여넣기</h2>
+<p>복사한 OOC를 AI 채팅창에 보내고, 받은 답변을 통째로 붙여넣으세요.</p>
+<textarea id="txt" rows="6" aria-label="OOC 답변" placeholder="여기에 답변을 붙여넣으세요"></textarea>
 <div id="msg" role="status" hidden></div>
 <div id="gen" class="pair" hidden>
 <div><label for="s0">NPC 성격, 말투</label><textarea id="s0" rows="5" placeholder="무심하고 나른함, 말은 짧고 차갑지만 챙겨줌"></textarea></div>
 <div><label for="s1">PC 성격, 말투, 둘의 관계</label><textarea id="s1" rows="5" placeholder="장난이 많고 추위를 잘 탐, 동거 1년 차"></textarea></div>
 </div>
-<div class="acts"><button class="go" id="run">재생하기</button><button id="paste">클립보드 붙이기</button><button id="clear">지우기</button><button id="demo">예시 보기</button></div>
-</section>
+<div class="acts"><button class="go" id="run">재생하기</button><button id="paste">클립보드 붙이기</button><button id="clear">지우기</button></div>
+</section></main>
 <style>
 #dress{max-height:54dvh;align-content:start;gap:14px;padding-top:0}
 #dress .top{position:sticky;top:0;z-index:1;background:var(--paper);padding:14px 0 8px;gap:8px}
@@ -330,7 +336,7 @@ const OPT=[['kind','동물',KIND],['col','털색',PAL],['ear','귀 안쪽 색',E
  ['pat','옷 무늬',{plain:'무지',stripe:'줄무늬',check:'체크',dot:'물방울',heart:'하트',star:'별',snow:'눈꽃'}],['pc','무늬 색',CLOC]];
 const look=[{name:'',kind:'cat',col:'#2d2a36',ear:'#f6d5c8',eye:'pp',eyec:'#c98a1e',mouth:'cat',wear:'hoodie',wc:'#5b6f9a',pat:'plain',pc:'#f3efe6'},{name:'',kind:'cat',col:'#f6efe9',ear:'#f09aa6',eye:'bean',eyec:'#332a35',mouth:'cat',wear:'sweater',wc:'#e7a3ab',pat:'heart',pc:'#f3efe6'}];
 const good=(k,v)=>{const o=OPT.find(x=>x[0]===k)[2];return Array.isArray(o)?/^#[0-9a-f]{6}$/i.test(v):Object.hasOwn(o,v)};
-let dress=-1;
+let dress=-1,started=false;
 let data=parse(DEMO),show=script(data),isDemo=true,si=0,bi=0,bt=0,paused=false,api=null;
 const nm=i=>look[i].name||data.names[i]||(isDemo?['까망','하양']:['NPC','PC'])[i];
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -564,7 +570,7 @@ function light(h){let i=0;while(i<SKY.length-2&&h>=SKY[i+1][0])i++;const a=SKY[i
 
 let ux=0,uy=0,drag=null;const st=$('stage');
 st.onpointerdown=e=>{drag=[e.clientX,e.clientY,ux,uy];st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(!drag)return;ux=Math.max(-1.1,Math.min(1.1,drag[2]-(e.clientX-drag[0])*.006));uy=Math.max(-.22,Math.min(.6,drag[3]+(e.clientY-drag[1])*.004))};st.onpointerup=st.onpointercancel=()=>drag=null;
-const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;if(dress>=0)cam.setViewOffset(w,h,0,h*.255,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;if(dress>=0)cam.setViewOffset(w,h,0,h*(dress===2?.31:.255),w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 const look3=new T.Vector3(),camP=new T.Vector3(),v=new T.Vector3();let snap=true,shown=-1,last=0,clock=0,pbeat=null,threw=false;
 api={size,remake:i=>i===undefined?pets.forEach(p=>p.make()):pets[i].make(),snap:()=>{snap=true},step};
 function step(dt){
@@ -582,8 +588,8 @@ function step(dt){
   if(room.visible){if(bed)drape(clock);fires.forEach((f,i)=>f.scale.set(1,1+Math.sin(clock*9+i*2)*.18,1))}
   bulbs.forEach((m,i)=>m.emissiveIntensity=(.35+n*.9)*(.6+.4*Math.sin(clock*2.2+i*1.7)));
   const a=sg.attributes.position,inR=room.visible;for(let i=0;i<N;i++){sp[i*3+1]-=dt*(.65+(i%7)*.09);sp[i*3]+=Math.sin(clock+i)*dt*.16;if(sp[i*3+1]<0)sp[i*3+1]=11}a.needsUpdate=true;snow.position.set(cx,0,inR?-12.6:-3);
-  const asp=cam.aspect,ds=(dress>=0?10.4:bed?9.3:9.7)*Math.max(1,Math.min(1.5,.56/asp)),el=(bed?.62:sc.spot==='yard'?.17:.2)+uy,az=(bed?.12:Math.sin(clock*.12)*.1)+ux;
-  look3.set(cx+(dress>=0?(dress?.79:-.79):0),bed?.75:1.12,bed?-.05:.3);v.set(cx+Math.sin(az)*Math.cos(el)*ds,look3.y+Math.sin(el)*ds,look3.z+Math.cos(az)*Math.cos(el)*ds);if(snap)camP.copy(v);else camP.lerp(v,1-Math.exp(-dt*8));cam.position.copy(camP);cam.lookAt(look3);
+  const asp=cam.aspect,ds=(dress===2?11.2:dress>=0?10.4:bed?9.3:9.7)*Math.max(1,Math.min(1.5,.56/asp)),el=(bed?.62:sc.spot==='yard'?.17:.2)+uy,az=(bed?.12:Math.sin(clock*.12)*.1)+ux;
+  look3.set(cx+(dress===2?0:dress>=0?(dress?.79:-.79):0),bed?.75:1.12,bed?-.05:.3);v.set(cx+Math.sin(az)*Math.cos(el)*ds,look3.y+Math.sin(el)*ds,look3.z+Math.cos(az)*Math.cos(el)*ds);if(snap)camP.copy(v);else camP.lerp(v,1-Math.exp(-dt*8));cam.position.copy(camP);cam.lookAt(look3);
   snap=false;R.render(S,cam);
   const W=innerWidth,Hh=innerHeight,min=$('head').offsetHeight+22;
   pets.forEach((P,i)=>{P.head.getWorldPosition(v);v.y+=bed&&asleep[i]?.95:P.g.rotation.x>.8?.7:look[i].kind==='rabbit'||look[i].kind==='kangaroo'?1.5:1.2;v.project(cam);const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh,el=$('b'+i),bw=el.offsetWidth,bh=el.offsetHeight,on=b&&b.w===i&&b.txt;el.classList.toggle('on',!!on);
@@ -611,7 +617,7 @@ $('play').onclick=()=>setPause(!paused);$('prev').onclick=()=>go((si-1+show.leng
 /* ---------- 넣기 ---------- */
 let ask=null,busy=false;
 const store={get(){try{return JSON.parse(localStorage.getItem('snowpair')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('snowpair',JSON.stringify(v))}catch(e){}}};
-const state=()=>({txt:$('txt').value,s0:$('s0').value,s1:$('s1').value,look,sheet:!$('sheet').hidden,done:isDemo?'':played});let played='';
+const state=()=>({txt:$('txt').value,s0:$('s0').value,s1:$('s1').value,look,sheet:!$('gate').hidden,done:isDemo?'':played});let played='';
 const save=()=>store.set(state());
 function say(t,bad){$('msg').hidden=!t;$('msg').textContent=t||'';$('msg').className=bad?'bad':''}
 function check(){const t=$('txt').value;if(busy)return;if(!t.trim()){say('');$('gen').hidden=true;$('run').textContent='재생하기';return}
@@ -620,9 +626,8 @@ function check(){const t=$('txt').value;if(busy)return;if(!t.trim()){say('');$('
   else if(d.isAsk){$('run').textContent=ask?'이야기 만들기':'재생하기';say(ask?'OOC 요청문이네요. 두 캐릭터의 성격을 적으면 바로 이야기를 만들어요.':'OOC 요청문이네요. 채팅창에 보내고, 받은 답변을 여기에 붙여넣어 주세요.')}
   else{say('장면을 찾지 못했어요. "❄️ [시간 | 장소] 제목"과 "NPC 행동:" 줄이 있는 답변 전체를 붙여넣어 주세요.',true);$('run').textContent='재생하기'}}
 $('txt').oninput=()=>{check();save()};$('s0').oninput=$('s1').oninput=save;
-const sheet=v=>{$('sheet').hidden=!v;$('bar').style.visibility=v?'hidden':'';if(v)check();save()};
+const sheet=v=>{$('gate').hidden=!v;$('close').hidden=!started;dressUp(v?2:-1);if(v){check();moods()}save()};
 $('open').onclick=()=>sheet(true);$('close').onclick=()=>sheet(false);
-$('demo').onclick=()=>{$('txt').value='';played='';load(parse(DEMO),true);sheet(false)};
 const MOOD={기본:'',달달하게:'- 장면마다 무심한 스킨십이나 챙겨 주는 행동을 하나씩 넣는다.',티격태격:'- 장면마다 사소한 걸로 한 번씩 다투고, 다음 장면에서 은근슬쩍 풀린다.',웃기게:'- 장면마다 몸개그(넘어지기, 엉뚱한 실수, 오해)를 하나씩 넣는다.',설레게:'- 아직 사귀지 않는 사이처럼, 들킬 뻔한 속마음을 장면마다 하나씩 넣는다.'};let mood='기본';
 let own=false;
 const opt=k=>Object.values(OPT.find(x=>x[0]===k)[2]).join(' / ');
@@ -641,15 +646,13 @@ ${writeLook(1)}
 - 털색, 귀안쪽, 눈색, 옷색, 무늬색은 #RRGGBB 색상 코드로 쓴다.
 - 둘의 동물이나 털색은 서로 구분되게 고른다.`;
 const oocText=()=>(MOOD[mood]?OOC.replace('\n\n■ 장면 (','\n'+MOOD[mood]+'\n\n■ 장면 ('):OOC).replace('\n\n■ 장면 (','\n\n'+lookAsk()+'\n\n■ 장면 (');
-function moods(){$('mood').replaceChildren(...Object.keys(MOOD).map(k=>{const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-pressed',k===mood);b.onclick=()=>{mood=k;moods()};return b}));$('own').replaceChildren(...['AI가 캐릭터에 맞게 고르기','내가 꾸민 모습 그대로'].map((n,j)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',own===!!j);b.onclick=()=>{own=!!j;moods()};return b}));$('ooc').value=oocText()}moods();
-const csheet=v=>{if(v)moods();$('copysheet').hidden=!v;$('bar').style.visibility=v?'hidden':''};
-$('cpo').onclick=()=>csheet(true);$('cclose').onclick=()=>csheet(false);$('topaste').onclick=()=>{csheet(false);sheet(true)};
-$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(oocText())}catch(e){$('ooc').focus();$('ooc').select();try{ok=document.execCommand('copy')}catch(x){ok=false}}$('copy').textContent=ok?'복사했어요. 채팅창에 붙여넣으세요':'위 글을 길게 눌러 복사하세요';setTimeout(()=>$('copy').textContent='OOC 복사하기',2600)};
+function moods(){$('mood').replaceChildren(...Object.keys(MOOD).map(k=>{const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-pressed',k===mood);b.onclick=()=>{mood=k;moods()};return b}));$('own').replaceChildren(...['AI가 캐릭터에 맞게 고르기','내가 꾸민 모습 그대로'].map((n,j)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',own===!!j);b.onclick=()=>{own=!!j;moods()};return b}));$('own2').hidden=!own;$('ooc').value=oocText()}moods();
+$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(oocText())}catch(e){$('ooc').focus();$('ooc').select();try{ok=document.execCommand('copy')}catch(x){ok=false}}$('copy').textContent=ok?'복사했어요. 채팅창에 보내세요':'위 글을 길게 눌러 복사하세요';setTimeout(()=>$('copy').textContent='OOC 복사하기',2600)};
 $('clear').onclick=()=>{$('txt').value='';check();save();$('txt').focus()};
 $('paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t)throw 0;$('txt').value=t;check();save()}catch(e){$('txt').focus();say('여기서는 자동으로 붙일 수 없어요. 위 칸을 길게 눌러 붙여넣기를 선택하세요.',true)}};
 $('run').onclick=async()=>{const t=$('txt').value,d=parse(t);
-  if(d.scenes.length){played=t;wearIt(d);load(d,false);sheet(false);return}
-  if(!t.trim()){say('먼저 OOC 답변을 붙여넣어 주세요.',true);return}
+  if(d.scenes.length){played=t;started=true;wearIt(d);load(d,false);sheet(false);return}
+  if(!t.trim()){say('AI에게 받은 답변을 먼저 붙여넣어 주세요.',true);return}
   if(!d.isAsk||!ask){check();return}
   if(!$('s0').value.trim()||!$('s1').value.trim()){say('NPC와 PC의 성격을 한 줄씩이라도 적어 주세요.',true);$($('s0').value.trim()?'s1':'s0').focus();return}
   busy=true;$('run').disabled=true;say('이야기를 쓰고 있어요.');
@@ -661,26 +664,25 @@ $('run').onclick=async()=>{const t=$('txt').value,d=parse(t);
 [PC 설정과 관계] ${$('s1').value}
 
 ${t}`,{cache:false,onText:({text})=>{const n=(text.match(/❄/g)||[]).length;say(n?`${n}번째 장면을 쓰고 있어요.`:'이야기를 쓰고 있어요.')}});
-    const q=parse(r.text);if(!q.scenes.length)throw{};busy=false;$('txt').value=played=r.text;wearIt(q);load(q,false);save();sheet(false)}
+    const q=parse(r.text);if(!q.scenes.length)throw{};busy=false;$('txt').value=played=r.text;started=true;wearIt(q);load(q,false);save();sheet(false)}
   catch(e){busy=false;if(e&&e.code==='not_granted'){ask=null;check()}else say(e&&e.code==='rate_limited'?'지금은 요청이 많아요. 잠시 뒤에 다시 눌러 주세요.':'이야기를 끝까지 받지 못했어요. 다시 눌러 주세요.',true)}
   $('run').disabled=false};
-function looks(){if(dress<0)return;const i=dress,L=look[i];for(const j of[0,1]){$('t'+j).textContent=['NPC','PC'][j];$('t'+j).setAttribute('aria-pressed',j===i)}
+function looks(){if(dress<0||dress>1)return;const i=dress,L=look[i];for(const j of[0,1]){$('t'+j).textContent=['NPC','PC'][j];$('t'+j).setAttribute('aria-pressed',j===i)}
   $('nm').value=L.name;$('nm').placeholder=nm(i);
   $('opts').replaceChildren(...OPT.map(([k,t,o])=>{const d=document.createElement('div'),col=Array.isArray(o),row=document.createElement('div'),l=document.createElement('label');l.textContent=t;l.id='l-'+k;l.style.marginBottom='5px';row.className=col?'sw':'chips';row.setAttribute('role','group');row.setAttribute('aria-labelledby',l.id);
     const set=v=>{L[k]=v;if(k==='kind')L.col=FUR[v];api&&api.remake(i);save()};
     for(const[v,n]of col?o.map((c,j)=>[c,`${t} ${j+1}`]):Object.entries(o)){const b=document.createElement('button');b.setAttribute('aria-pressed',L[k]===v);if(col){b.setAttribute('aria-label',n);const c=document.createElement('b');c.style.background=v;b.append(c)}else b.textContent=n;b.onclick=()=>{set(v);const y=$('dress').scrollTop;looks();$('dress').scrollTop=y};row.append(b)}
     if(col){const c=document.createElement('input');c.type='color';c.value=L[k];c.setAttribute('aria-label',t+' 직접 고르기');c.oninput=()=>set(c.value);c.onchange=()=>{const y=$('dress').scrollTop;looks();$('dress').scrollTop=y};row.append(c)}
     d.append(l,row);return d}))}
-function dressUp(i){dress=i;const on=i>=0;$('dress').hidden=!on;$('bar').style.visibility=on?'hidden':'';$('cap').hidden=on;$('head').hidden=on;for(const j of[0,1])$('b'+j).hidden=$('z'+j).hidden=on;if(api){api.size();api.snap()}key='';if(on)looks();else{bt=0;ui()}}
-$('deco').onclick=()=>dressUp(0);$('dclose').onclick=()=>dressUp(-1);$('t0').onclick=()=>dressUp(0);$('t1').onclick=()=>dressUp(1);
+function dressUp(i){dress=i;const on=i>=0;$('dress').hidden=!on||i===2;$('shade').hidden=on;$('bar').style.visibility=on?'hidden':'';$('cap').hidden=on;$('head').hidden=on;for(const j of[0,1])$('b'+j).hidden=$('z'+j).hidden=on;if(api){api.size();api.snap()}key='';if(on)looks();else{bt=0;ui()}}
+let back=false;$('deco').onclick=()=>{back=false;dressUp(0)};$('gdeco').onclick=()=>{back=true;$('gate').hidden=true;dressUp(0)};$('dclose').onclick=()=>{if(back)sheet(true);else dressUp(-1)};$('t0').onclick=()=>dressUp(0);$('t1').onclick=()=>dressUp(1);
 $('nm').oninput=()=>{look[dress].name=$('nm').value.trim();save()};
 function start(h){const s=h&&h.look?h:store.get();
   if(s){$('txt').value=s.txt||'';$('s0').value=s.s0||'';$('s1').value=s.s1||'';(s.look||[]).forEach((l,i)=>{if(look[i]&&l){look[i].name=String(l.name||'');for(const[k]of OPT){const v=k==='eye'?({round:'bean',sparkle:'bean',dot:'bean',lash:'bean',sleepy:'pp'}[l[k]]||l[k]):l[k];if(good(k,v))look[i][k]=v}}});api&&api.remake();
-    const d=s.done&&parse(s.done);if(d&&d.scenes.length){played=s.done;load(d,false)}else{dots();looks()}if(h&&h.sheet)sheet(true)}
-  else{dots();looks()}key='';ui()}
+    }dots();sheet(true)}
 window.claude?.hot?.snapshot(state);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
-if(window.claude?.use)window.claude.use('sample').then(s=>{ask=s;if(!$('sheet').hidden)check()}).catch(()=>{});
+if(window.claude?.use)window.claude.use('sample').then(s=>{ask=s;if(!$('gate').hidden)check()}).catch(()=>{});
 window.__t={setOwn:v=>{own=v},writeLook,nm,oocText,look,dressUp,remake:()=>api.remake(),parse,script,OOC,set(i,j,t){si=i;bi=j;bt=t||0;show[i].keep=null;for(let k=0;k<j;k++){bi=k;keep()}bi=j;api.snap();key='';ui()},step:d=>api.step(d),get show(){return show}};
 }
 </script>
