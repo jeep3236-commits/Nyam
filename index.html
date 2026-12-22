@@ -27,9 +27,10 @@ button{cursor:pointer;min-height:44px;border:0}
 #head{position:fixed;top:14px;left:14px;right:14px;text-align:center;pointer-events:none}
 #title{display:inline-block;margin:0;background:#fff;border-radius:22px;padding:8px 20px;font:400 18px/1.35 Jua,sans-serif;max-width:100%}
 #when{color:#fff;font-size:14px;margin-top:6px;text-shadow:0 1px 5px #0009}
-.bub{position:fixed;left:0;top:0;max-width:min(270px,74vw);background:#fff;border-radius:22px;padding:9px 18px 11px;text-align:center;font-weight:500;line-height:1.4;opacity:0;transition:opacity .25s;pointer-events:none;word-break:keep-all;overflow-wrap:anywhere}
+.bub{position:fixed;left:0;top:0;max-width:min(250px,64vw);background:#fff;border-radius:22px;padding:9px 18px 11px;text-align:center;font-weight:500;line-height:1.4;opacity:0;transition:opacity .25s;pointer-events:none;word-break:keep-all;overflow-wrap:anywhere}
 .bub small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 .bub i{position:absolute;left:50%;bottom:-8px;width:18px;height:10px;margin-left:-9px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+.bub.under i{bottom:auto;top:-8px;transform:scaleY(-1)}.bub.think.under i{bottom:auto;top:-15px;transform:none}
 .bub.think{background:#eceafae0;border-radius:30px}
 .bub.think i{clip-path:none;width:11px;height:11px;border-radius:50%;bottom:-15px}
 .bub.on{opacity:1}
@@ -145,8 +146,8 @@ NPC={{char}}, PC={{user}}
 
 ■ 규칙
 - 두 사람의 성격, 말투, 현재 관계와 호감도, 지금까지의 대화 내용을 반영한다. 이번 외전에 한해 PC의 행동·말·속마음도 PC 설정에 맞게 서술한다.
-- 성격은 설명하지 말고 행동으로 보여준다. 같은 상황에서도 둘의 반응이 뚜렷하게 달라야 한다.
-- 말과 속마음은 서로 어긋나게 쓴다. 겉으로 못 한 말이 속마음에서 드러나게 한다.
+- 성격은 설명하지 말고 말투, 말의 내용, 속마음으로 보여준다. 같은 상황에서도 둘의 반응이 뚜렷하게 달라야 한다.
+- 속마음을 쓸 때는 겉으로 한 말이나 행동과 어긋나게 해서, 못 한 말이 드러나게 한다.
 - 큰 사건 없이 사소하고 귀엽고 웃긴 일상으로 쓴다. 한 장면의 행동이 다음 장면의 원인이 되게 잇는다.
 - 누구에게나 어울리는 뻔한 대사는 금지. 이 둘만 할 법한 말, 습관, 지난 일을 넣는다.
 
@@ -161,6 +162,7 @@ NPC={{char}}, PC={{user}}
 ■ 장면별 출력 형식 (기호와 항목 이름을 바꾸지 않는다)
 ❄️ [시간 | 장소] 장면 제목
 🎬 상황: 한 문장
+그 아래에는 다음 여섯 가지 줄을 골라 4~9줄로 쓴다. 순서와 개수는 자유다.
 🐾 NPC 행동:
 💬 NPC 말: "…"
 💭 NPC 속마음: (…)
@@ -168,12 +170,24 @@ NPC={{char}}, PC={{user}}
 💬 PC 말: "…"
 💭 PC 속마음: (…)
 
+■ 행동 줄은 최소한으로
+- 이야기는 말과 속마음으로 끌고 간다. 행동 줄은 한 장면에 0~2줄만 쓴다.
+- 넘어지기, 눈 던지기, 껴안기, 기대기, 물건 건네기, 마시기, 잠들기처럼 몸으로 보여 줘야 하는 순간에만 20자 안팎으로 쓴다.
+- 표정, 시선, 말투, 분위기, 감정을 설명하는 행동은 쓰지 않는다. 대사만으로 알 수 있으면 생략한다.
+- 상황 줄도 제목만으로 알 수 있으면 생략한다.
+
+■ 말과 속마음의 흐름
+- 말 뒤에 속마음을 습관처럼 붙이지 않는다. 속마음은 정말 속으로 생각할 만한 순간에만 넣는다.
+- 속마음이 먼저 스치고 엉뚱한 말이 튀어나오는 장면, 상대의 말이나 행동을 보고 속으로만 반응하는 장면, 말없이 속마음만 있는 장면, 속마음 없이 말만 빠르게 주고받는 장면을 섞는다.
+- 한 사람이 연달아 두 번 말하거나, 한 장면에서 한 명의 속마음만 나와도 된다.
+- NPC와 PC 중 누가 먼저 시작하는지도 장면마다 바꾸고, 같은 순서를 두 장면 연속으로 쓰지 않는다.
+
 ■ 마지막에 추가 (각 항목마다 NPC: / PC: 로 한 줄씩)
 🎁 서로에게 준 선물과 고른 진짜 이유
 🌙 잠꼬대 한마디씩
 📝 오늘의 상대를 한 줄로 평가
 
-행동은 1~2문장, 말과 속마음은 각 1문장으로 짧게 쓴다. 출력 후 본편은 멈춘 시점에서 그대로 이어간다.]`;
+말과 속마음은 각각 짧은 한 문장으로 쓴다. 출력 후 본편은 멈춘 시점에서 그대로 이어간다.]`;
 const DEMO=`❄️ [아침 8시 | 창가] 첫눈 신고
 🎬 상황: 밤새 내린 눈이 창틀까지 쌓였다.
 🐾 NPC 행동: 까망이 창밖을 한참 내다보다가 아무 일 없다는 듯 하품한다.
@@ -269,7 +283,7 @@ function parse(raw){
     if(lk>=0&&/^[가-힣 ]{1,6}\s*[=:：]/.test(t)&&!/행동|말|속마음|상황/.test(t.slice(0,10))){raw2[lk]+=', '+t;continue}lk=-1;
     const hd=t.match(/^(?:장면\s*)?(?:\d+[.)]?\s*)?\[\s*([^\]|｜]+)[|｜]\s*([^\]]+)\]\s*(.*)$/);
     if(hd||mark==='❄'){
-      cur={time:hd?hd[1].trim():'',place:hd?hd[2].trim():'',title:strip(hd?hd[3]:t),sit:'',p:[{},{}]};
+      cur={time:hd?hd[1].trim():'',place:hd?hd[2].trim():'',title:strip(hd?hd[3]:t),sit:'',lines:[]};
       if(!has(cur.title))cur.title=cur.place;scenes.push(cur);sec=last=null;continue}
     if(mark){sec={'🎁':'gift','🌙':'talk','📝':'note'}[mark];cur=last=null}
     if(sec){
@@ -284,12 +298,15 @@ function parse(raw){
       if(f[2]==='상황'){cur.sit=f[3];last=[cur,'sit'];continue}
       const w=who(f[1]);if(w<0)continue;
       const k={행동:'act',말:'say',대사:'say',속마음:'in'}[f[2]];
-      cur.p[w][k]=f[3];last=[cur.p[w],k];
+      const ln={w,k,t:f[3]};cur.lines.push(ln);last=[ln,'t'];
     }else if(last)last[0][last[1]]=(last[0][last[1]]+' '+t).trim();
   }
   raw2.forEach((q,i)=>{const m=q.match(/이름\s*[=:：]\s*([^,/|]+)/);if(m&&!/[{<○]/.test(m[1]))names[i]=m[1].trim().slice(0,14)});
-  const ok=scenes.filter(s=>s.p.some(p=>has(strip(p.act||''))||has(strip(p.say||''))));
-  for(const s of ok)for(const p of s.p){p.act=(p.act||'').trim();p.say=strip(p.say||'');p.in=strip(p.in||'')}
+  for(const c of scenes)c.lines=c.lines.map(l=>({...l,t:l.k==='act'?l.t.trim():strip(l.t)})).filter(l=>has(l.t));
+  const ok=scenes.filter(c=>c.lines.some(l=>l.k!=='in'));
+  /* 예전 OOC 답변처럼 모든 장면이 행동, 말, 속마음 순서로 똑같으면 장면마다 흐름을 바꾼다 */
+  const sig=c=>c.lines.map(l=>l.k+l.w).join();
+  if(ok.length>1&&ok.every(c=>sig(c)==='act0,say0,in0,act1,say1,in1')){const F=[[0,2,1,3,4,5],[0,1,3,5,4,2],[3,4,0,2,1,5],[0,1,3,4,2,5],[3,5,4,0,1,2],[0,1,2,3,5,4]];ok.forEach((c,i)=>{c.lines=F[i%F.length].map(j=>c.lines[j])})}
   return{names,looks:raw2.map(readLook),scenes:ok,end,isAsk:!ok.length&&/OOC|■|출력/.test(raw)};
 }
 
@@ -315,14 +332,16 @@ function spotOf(s,i,n){
   }
   return/눈싸움|눈사람/.test(t)?'yard':/선물/.test(t)?'tree':['window','door','yard','fire','tree','bed'][Math.min(5,Math.round(i/(Math.max(n-1,1))*5))]}
 const dur=(...t)=>Math.min(7.5,Math.max(3,1.7+Math.max(...t.map(x=>(x||'').length))*.085));
+const brief=t=>{t=(t.match(/^.*?[.!?…]+(?=\s|$)/)||[t])[0].trim();return t.length>42?t.slice(0,40).replace(/\s+\S*$/,'')+'…':t};
 function script(d){
   const n=d.scenes.length,out=[];
   d.scenes.forEach((s,i)=>{
     const sc={title:s.title||`장면 ${i+1}`,when:[s.time,s.place].filter(Boolean).join(', '),hour:hourOf(s.time,i/Math.max(n-1,1)),spot:spotOf(s,i,n),beats:[]};
     if(has(s.sit))sc.beats.push({w:-1,cap:s.sit,t:dur(s.sit)});
-    [0,1].forEach(w=>{const p=s.p[w];
-      if(has(p.act)||has(p.say))sc.beats.push({w,k:'say',cap:p.act,txt:p.say,acts:actsOf(p.act),face:faceOf(p.act),t:dur(p.act,p.say)});
-      if(has(p.in))sc.beats.push({w,k:'think',cap:p.act,txt:p.in,face:faceOf(p.in,'side'),t:dur(p.in)})});
+    const L=s.lines;for(let j=0;j<L.length;j++){const l=L[j];let act='',x=l;
+      if(l.k==='act'){act=l.t;const nx=L[j+1];if(nx&&nx.w===l.w&&nx.k!=='act'){x=nx;j++}else x=null}
+      const think=x&&x.k==='in',txt=x?x.t:'';
+      const mv=actsOf(act),cap=txt||mv.length?'':brief(act);sc.beats.push({w:l.w,k:think?'think':'say',cap,txt,acts:mv,face:faceOf(think?txt+' '+act:act||txt,think?'side':'open'),t:dur(cap,txt)})}
     out.push(sc)});
   const e=d.end,tail=(arr,title,spot,hour,kind)=>{if(arr.length)out.push({title,when:'',hour,spot,beats:arr.map(x=>({w:x.w,k:kind,cap:'',txt:x.t,acts:kind==='talk'?['sleep']:kind==='gift'?['give']:[],face:kind==='talk'?'sleep':kind==='gift'?'shy':'smirk',t:dur(x.t)+.8}))})};
   tail(e.gift,'선물을 고른 진짜 이유','tree',21,'gift');tail(e.talk,'잠꼬대','bed',2,'talk');tail(e.note,'오늘의 상대 한 줄 평','window',8,'note');
@@ -598,12 +617,19 @@ function step(real){let dt=paused&&dress<0?0:real;
   bulbs.forEach((m,i)=>m.emissiveIntensity=(.35+n*.9)*(.6+.4*Math.sin(clock*2.2+i*1.7)));
   const a=sg.attributes.position,inR=room.visible;for(let i=0;i<N;i++){sp[i*3+1]-=dt*(.65+(i%7)*.09);sp[i*3]+=Math.sin(clock+i)*dt*.16;if(sp[i*3+1]<0)sp[i*3+1]=11}a.needsUpdate=true;snow.position.set(cx,0,inR?-12.6:-3);
   const asp=cam.aspect,ds=(dress===2?11.2:dress>=0?10.4:bed?9.3:9.7)*Math.max(1,Math.min(1.5,.56/asp)),el=(bed?.62:sc.spot==='yard'?.17:.2)+uy,az=(bed?.12:Math.sin(clock*.12)*.1)+ux;
-  look3.set(cx+(dress===2?0:dress>=0?(dress?.79:-.79):0),bed?.75:1.12,bed?-.05:.3);v.set(cx+Math.sin(az)*Math.cos(el)*ds,look3.y+Math.sin(el)*ds,look3.z+Math.cos(az)*Math.cos(el)*ds);if(snap)camP.copy(v);else camP.lerp(v,1-Math.exp(-real*8));cam.position.copy(camP);cam.lookAt(look3);
+  look3.set(cx+(dress===2?0:dress>=0?(dress?.79:-.79):0),dress>=0?1.12:bed?1.12:1.32,bed?-.05:.3);v.set(cx+Math.sin(az)*Math.cos(el)*ds,look3.y+Math.sin(el)*ds,look3.z+Math.cos(az)*Math.cos(el)*ds);if(snap)camP.copy(v);else camP.lerp(v,1-Math.exp(-real*8));cam.position.copy(camP);cam.lookAt(look3);
   snap=jump=false;R.render(S,cam);
   const W=innerWidth,Hh=innerHeight,min=$('head').offsetHeight+22;
-  pets.forEach((P,i)=>{P.head.getWorldPosition(v);v.y+=bed&&asleep[i]?.95:P.g.rotation.x>.8?.7:look[i].kind==='rabbit'||look[i].kind==='kangaroo'?1.5:1.2;v.project(cam);const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh,el=$('b'+i),bw=el.offsetWidth,bh=el.offsetHeight,on=b&&b.w===i&&b.txt;el.classList.toggle('on',!!on);
-    const bx=Math.max(10,Math.min(W-bw-10,x-bw/2)),by=Math.max(min,Math.min(Hh-bh-250,y-bh-12));el.style.transform=`translate(${bx}px,${by}px)`;el.lastElementChild.style.left=Math.max(26,Math.min(bw-26,x-bx))+'px';
-    const z=$('z'+i),zo=asleep[i]&&!on;z.style.opacity=zo?.55+.4*Math.sin(clock*2.4+i):0;z.style.transform=`translate(${Math.min(W-44,x+24)}px,${y-8-(clock*9)%14}px)`})}
+  const box=pets.map((P,i)=>{const tall={rabbit:1.5,kangaroo:1.36}[look[i].kind]||1.12,B={l:1e9,r:-1e9,t:1e9,b:-1e9};P.head.updateWorldMatrix(true,false);
+    const pts=[[-.66,.4,0],[.66,.4,0],[0,.98,0],[-.4,tall,0],[.4,tall,0],[0,.4,.6],[0,.4,-.6],[0,-.1,.2]];if(P.hat.visible)pts.push([0,1.55,0]);
+    for(const q of pts){v.set(q[0],q[1],q[2]).applyMatrix4(P.head.matrixWorld).project(cam);const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh;B.l=Math.min(B.l,x);B.r=Math.max(B.r,x);B.t=Math.min(B.t,y);B.b=Math.max(B.b,y)}B.x=(B.l+B.r)/2;return B});
+  pets.forEach((P,i)=>{const B=box[i],O=box[1-i],el=$('b'+i),bw=el.offsetWidth,bh=el.offsetHeight,on=b&&b.w===i&&b.txt;el.classList.toggle('on',!!on);
+    const fit=x=>Math.max(10,Math.min(W-bw-10,x)),top=x=>Math.min(B.t,x<O.r-6&&x+bw>O.l+6?O.t:1e9)-bh-16;
+    let bx=fit(B.x-bw/2),by=top(bx);const side=fit(i?O.r+4:O.l-bw-4);if(by<min&&top(side)>by&&B.x>side+20&&B.x<side+bw-20){bx=side;by=top(bx)}
+    const under=by<min;if(under)by=Math.min(Hh-bh-190,Math.max(B.b,O.b)+16);
+    const key2=bi+'/'+si+under;if(P.bk!==key2||snap){P.bk=key2;P.by=by}else P.by+=(by-P.by)*(1-Math.exp(-real*9));
+    el.classList.toggle('under',under);el.style.transform=`translate(${bx}px,${P.by}px)`;el.children[2].style.left=Math.max(26,Math.min(bw-26,B.x-bx))+'px';
+    const z=$('z'+i),zo=asleep[i]&&!on;z.style.opacity=zo?.55+.4*Math.sin(clock*2.4+i):0;z.style.transform=`translate(${Math.min(W-44,B.x+14)}px,${B.t-30-(clock*9)%14}px)`})}
 let raf=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;tick();step(dt);requestAnimationFrame(raf)};
 if(!/shot/.test(location.hash))requestAnimationFrame(raf);
 }
@@ -711,7 +737,7 @@ $('run').onclick=async()=>{wake();const t=$('txt').value,d=parse(t);
   if(!d.isAsk||!ask){check();return}
   if(!$('s0').value.trim()||!$('s1').value.trim()){say('NPC와 PC의 성격을 한 줄씩이라도 적어 주세요.',true);$($('s0').value.trim()?'s1':'s0').focus();return}
   busy=true;$('run').disabled=true;say('이야기를 쓰고 있어요.');
-  try{const r=await ask(`아래 OOC 요청에 따라 외전을 한국어로 쓴다. 출력 형식의 기호와 항목 이름(NPC 행동, NPC 말, NPC 속마음, PC 행동, PC 말, PC 속마음)은 글자 그대로 지킨다. 문장 속에서는 캐릭터 이름을 쓴다. 외전 본문만 출력한다. 이전 대화는 없으니 아래 설정에서 근거를 찾는다. 행동에는 던지기, 넘어지기, 껴안기, 기대기, 떨기, 마시기, 건네기, 폴짝 뛰기, 졸기 같은 몸동작을 성격에 맞게 넣는다. 연애나 스킨십은 전체 이용가 수준으로 쓴다.
+  try{const r=await ask(`아래 OOC 요청에 따라 외전을 한국어로 쓴다. 출력 형식의 기호와 항목 이름(NPC 행동, NPC 말, NPC 속마음, PC 행동, PC 말, PC 속마음)은 글자 그대로 지킨다. 문장 속에서는 캐릭터 이름을 쓴다. 외전 본문만 출력한다. 이전 대화는 없으니 아래 설정에서 근거를 찾는다. 연애나 스킨십은 전체 이용가 수준으로 쓴다.
 
 [NPC 이름] ${nm(0)}
 [NPC 설정] ${$('s0').value}
