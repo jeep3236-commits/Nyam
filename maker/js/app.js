@@ -33,7 +33,7 @@ const TABS=[
 let thumbs=[];const main=Stage($('gl')),mini=Stage(document.createElement('canvas')),TS=180;
 const io=new IntersectionObserver(es=>es.forEach(e=>{const t=thumbs.find(t=>t.el===e.target);if(t)t.see=e.isIntersecting}),{root:$('panel'),rootMargin:'100px'});
 const pressed=b=>b.setAttribute('aria-pressed',!!b._on());
-function setPart(k,i){edit(()=>{if(k=='ex'){if(!s.ex)base={mo:s.mo,brow:s.brow,tail:s.tail};s.ex=i;Object.assign(s,i?EXPR[i].set:base||EXPR[0].set)}else s[k]=i})}
+function setPart(k,i){edit(()=>{if(k=='ex'){if(!s.ex)base={mo:s.mo,brow:s.brow,tail:s.tail};s.ex=i;Object.assign(s,i?EXPR[i].set:base||EXPR[0].set)}else{s[k]=i;if(k=='bg'&&BG[i].c)s.cBg=BG[i].c}})}
 /* 둘이 있을 때는 '지금 꾸미는' 캐릭터만 썸네일에 나옴 */
 const card=(name,on,st,view,click,o={})=>{const cv=el('canvas',{width:TS,height:TS}),b=el('button',{type:'button',onclick:click},cv,name);b._on=on;pressed(b);thumbs.push({el:cv,st,view,...o,dirty:1,see:false});io.observe(cv);return b};
 function colors(get,set,label,pal,id){const row=el('div',{className:'cols'},el('b',{textContent:label}));pal.forEach(c=>{const b=el('button',{type:'button',onclick:()=>set(c)});b.style.background=c;b.setAttribute('aria-label',label+' '+c);b._on=()=>get()==c;pressed(b);row.append(b)});
@@ -47,7 +47,7 @@ function render(keep){const pn=$('panel'),y=pn.scrollTop,gs=groups();sub=Math.mi
  if(g.pre){const o=grid();PRE.forEach(p=>o.append(card(p.n,()=>false,()=>mk(p.s),'full',()=>{edit(()=>{s=mk({...p.s,name:s.name})})})))}
  (g.rng||[]).forEach(([k,n])=>{const i=el('input',{type:'range',min:-1,max:1,step:.05,value:k=='gap'?w.gap:s[k],id:'r-'+k});i._get=()=>k=='gap'?w.gap:s[k];let f=1;i.oninput=()=>{edit(()=>{if(k=='gap'){w.gap=+i.value;return}s[k]=+i.value;if(k=='tail'&&EXPR[s.ex].eye)s.ex=0},!f);f=0};i.onchange=()=>{f=1};pn.append(el('label',{className:'rng',htmlFor:i.id},n,i))});
  if(g.duo)duoPanel(g,grid);
- const list=g=>{const o=grid();g.list.forEach((x,i)=>o.append(card(x.n,()=>s[g.k]==i,()=>({...structuredClone(s),[g.k]:i,...(g.k=='ex'?EXPR[i].set:{})}),g.view,()=>setPart(g.k,i),{k:g.k})))};
+ const list=g=>{const o=grid();g.list.forEach((x,i)=>o.append(card(x.n,()=>s[g.k]==i,()=>({...structuredClone(s),[g.k]:i,...(g.k=='ex'?EXPR[i].set:{}),...(x.c?{cBg:x.c}:{})}),g.view,()=>setPart(g.k,i),{k:g.k})))};
  if(g.list)list(g);if(g.also)list(g.also);
  if(g.multi){const B=g.multi,ids=g.ids||Object.keys(g.src),o=grid(),off=t=>{if(g.one)ids.forEach(h=>delete t[B][h])};
   ids.forEach(id=>{const def=g.src?1:NM(id)[1];o.append(card(g.src?g.src[id]:NM(id)[0],()=>s[B][id],()=>{const t=structuredClone(s),c=t[B][id]||def;off(t);t[B][id]=c;return t},g.view,()=>{edit(()=>{if(s[B][id])delete s[B][id];else{off(s);s[B][id]=def}});if(!g.src)render(1)},{turn:g.turn}))});

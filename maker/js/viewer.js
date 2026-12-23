@@ -26,7 +26,7 @@ const VIEW={full:(u,s)=>{const t=1.6+tall(s)+(u.jump?.3:0),b=u.y0<-.05?1.85:1.62
 
 /* ───────── 배경 ───────── */
 const BG=[{n:'폴리곤'},{n:'단색'},{n:'체크'},{n:'망점'},{n:'햇살'},{n:'눈 오는 밤'},{n:'투명'}];
-function drawBg(c,W,H,s){c.clearRect(0,0,W,H);const k=s.cBg;if(s.bg==6)return;c.fillStyle=k;c.fillRect(0,0,W,H);let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647,S=Math.min(W,H);
+function drawBg(c,W,H,s){c.clearRect(0,0,W,H);const k=s.cBg;if(s.bg==6)return;c.fillStyle=k;c.fillRect(0,0,W,H);let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647,S=Math.min(W,H);if(s.bg>6&&BG[s.bg])return BG[s.bg].d(c,W,H,S,k,rnd);
  if(s.bg==0){const n=Math.ceil(W/S*6)+1,m=Math.ceil(H/S*6)+1,p=[];for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)p.push([(i+(rnd()-.5)*.75-.2)*S/6,(j+(rnd()-.5)*.75-.2)*S/6]);
   for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=p[j*(n+1)+i],b=p[j*(n+1)+i+1],d=p[(j+1)*(n+1)+i],e=p[(j+1)*(n+1)+i+1];[[a,b,d],[b,e,d]].forEach(t=>{const v=(1-j/m)*.3+rnd()*.2-.12,f=v>0?shade(k,v):shade(k,v*.5);P(c,t,0,f,1);P(c,t,1,f,1)})}}
  if(s.bg==2){const z=S/8;c.fillStyle=shade(k,.4);for(let j=0;j*z<H;j++)for(let i=0;i*z<W;i++)if((i+j)%2)c.fillRect(i*z,j*z,z,z)}
