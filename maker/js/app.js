@@ -11,7 +11,7 @@ const hot=self.claude?.hot,store={get(k){try{return JSON.parse(localStorage.getI
 /* w = 장면 전체. a = 캐릭터 1~2명, i = 지금 꾸미는 캐릭터, dp = 둘이 포즈, gap = 사이 간격. s 는 항상 w.a[w.i] */
 const SCN=['bg','cBg','line','look','dot','light','shadow'];
 function cleanW(o){if(!o||typeof o!='object')return null;if(!Array.isArray(o.a)){const c=clean(o);return c&&{a:[c],i:0,dp:0,gap:0}}const a=o.a.slice(0,2).map(clean).filter(Boolean);if(!a.length)return null;const n=(v,d)=>typeof v=='number'&&isFinite(v)?v:d;return{a,i:o.i==1&&a[1]?1:0,dp:clamp(Math.round(n(o.dp,0)),0,DUO.length-1),gap:clamp(n(o.gap,0),-1,1)}}
-let w=cleanW(hot?.data?.w||store.get('lp3-now')||store.get('lp2-now')||store.get('lp-now'))||{a:[mk(PRE[0].s)],i:0,dp:0,gap:0},s=w.a[w.i],past=[],next=[],tab=hot?.data?.tab||'pre',sub=0,base=null,same=true,match=true,chr=null,wait=0;
+let w=cleanW(hot?.data?.w||store.get('lp3-now')||store.get('lp2-now')||store.get('lp-now'))||{a:[mk(PRE[0].s)],i:0,dp:0,gap:0},s=w.a[w.i],past=[],next=[],tab=hot?.data?.tab||'pre',sub=0,base=null,same=true,match=false,chr=null,wait=0;
 hot?.snapshot(()=>({w,tab}));
 const duo=()=>w.a.length>1;
 
@@ -59,7 +59,7 @@ function render(keep){const pn=$('panel'),y=pn.scrollTop,gs=groups();sub=Math.mi
 const friend=(o,q)=>{edit(()=>{const f=mk(o);SCN.forEach(k=>f[k]=s[k]);w.a[1-w.i]=f;if(!w.a[0])w.a.reverse();if(q!=null)w.dp=q});near=0;zm=1;ty=0;bar();render(1)};
 function duoPose(i){const go=()=>{w.dp=i;if(match)w.a.forEach((c,k)=>{c.ex=DUO[i].ex[k];Object.assign(c,EXPR[c.ex].set)})};if(!duo()){const f=mk(PRE[1].s);SCN.forEach(k=>f[k]=s[k]);edit(()=>{w.a[1]=f;go()});bar()}else edit(go);base=null;near=0;ty=0;zm=1;render(1)}
 function duoPanel(g,grid){const pn=$('panel');
- if(g.duo=='pose'){const b=el('button',{type:'button',className:'wide',textContent:'표정도 어울리게 바꾸기',onclick:()=>{match=!match;pressed(b);thumbs.forEach(t=>t.dirty=1)}});b._on=()=>match;pressed(b);b.style.margin='0 0 12px';pn.append(b);const o=grid();o.className='opts big';
+ if(g.duo=='pose'){const b=el('button',{type:'button',className:'wide',textContent:'포즈에 맞춰 표정도 바꾸기',onclick:()=>{match=!match;pressed(b);thumbs.forEach(t=>t.dirty=1)}});b._on=()=>match;pressed(b);b.style.margin='0 0 12px';pn.append(b);const o=grid();o.className='opts big';
   DUO.forEach((d,i)=>o.append(card(d.n,()=>duo()&&w.dp==i,()=>{const t=structuredClone(w);if(!t.a[1])t.a[1]=mk(PRE[1].s);t.dp=i;t.i=0;if(match)t.a.forEach((c,k)=>{c.ex=d.ex[k];Object.assign(c,EXPR[c.ex].set)});t.a.forEach(c=>c.dot=s.dot);return t},'duo',()=>duoPose(i))));return}
  if(duo()){const row=el('div',{className:'row'},el('button',{type:'button',className:'wide',textContent:'자리 바꾸기',onclick:()=>{edit(()=>{w.a.reverse();w.i=1-w.i});bar();render(1)}}),el('button',{type:'button',className:'wide',textContent:(w.i?1:2)+'번 친구 보내기',onclick:()=>{edit(()=>{w.a=[s];w.i=0});bar();render(1)}}));row.style.margin='0 0 14px';pn.append(row)}
  const o=grid();o.append(card('나와 똑같이',()=>false,()=>structuredClone(s),'full',()=>friend(structuredClone({...s,name:''}))));PRE.forEach(p=>o.append(card(p.n,()=>false,()=>mk(p.s),'full',()=>friend(p.s))));

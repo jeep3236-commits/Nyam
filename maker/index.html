@@ -6,7 +6,7 @@
 <meta name="description" content="매끈한 로우폴리 그림체의 SD 캐릭터를 조립하는 3D 캐릭터 메이커(픽크루 스타일 드레스업). 왼쪽 메뉴에서 얼굴, 표정과 포즈, 머리, 장식, 옷, 소품, 배경을 고르고 오른쪽 카드에서 파츠와 색을 바꾼다. 친구를 옆에 두고 둘이 하는 포즈도 만든다. 가운데 3D 캐릭터를 돌리고 확대해 보고 PNG나 JSON으로 저장한다. 분홍, 흰색, 연보라 파스텔 화면.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <header>
@@ -29,12 +29,12 @@
 <dialog id="dbox"><h2>보관함</h2><div id="slots"></div><div class="row"><button id="keep" class="main" type="button">지금 캐릭터 보관</button><label class="file">JSON 파일 불러오기<input id="file" type="file" accept=".json,application/json"></label></div><p id="bmsg" role="status">보관함은 이 기기에만 남아요.</p><label for="code">설정 코드 (JSON)</label><textarea id="code" spellcheck="false"></textarea><div class="row"><button id="copy" type="button">코드 복사</button><button id="load2" type="button">코드 불러오기</button><button type="button" data-x>닫기</button></div></dialog>
 <script>addEventListener('error',()=>{const l=document.getElementById('load');if(l){l.textContent='3D 화면을 열 수 없어요. 크롬이나 사파리 최신 버전에서 다시 열어 주세요.';l.style.padding='20px 70px'}},true)</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/engine.js?v=2"></script>
-<script src="js/parts.js?v=2"></script>
-<script src="js/character.js?v=2"></script>
-<script src="js/viewer.js?v=2"></script>
-<script src="js/duo.js?v=2"></script>
-<script src="js/data.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/engine.js?v=3"></script>
+<script src="js/parts.js?v=3"></script>
+<script src="js/character.js?v=3"></script>
+<script src="js/viewer.js?v=3"></script>
+<script src="js/duo.js?v=3"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
