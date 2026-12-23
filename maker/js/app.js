@@ -20,7 +20,7 @@ const G=(k,n,list,view,cols=[],x={})=>({k,n,list,view,cols,...x}),dk=(n,ids,view
 const EY=[['cEye','왼쪽 눈 포인트 색',EC],['cEye2','오른쪽 눈 포인트 색',EC]];
 const TABS=[
 ['pre','예시',[{pre:1,n:'예시'}]],
-['face','얼굴',[{n:'눈',rng:[['tail','눈꼬리']],also:G('eg','눈동자 색 느낌',[{n:'그라데이션'},{n:'콩 모양'}],'face'),cols:EY},G('mo','입',MOUTH,'mouth',[['cMouth','입 안쪽 색',['#ef8088','#e0483e','#ff9ab4','#b83a5c','#f2a07a','#8c4a6e']]]),G('brow','눈썹',BROW,'face',[['cBrow','눈썹 색',HC]]),G('bl','볼터치',BLUSH,'face',[['cBlush','볼 색',['#ff9c86','#ff7fa8','#ffab7a','#e8627a','#c48af0']]]),{multi:'mark',n:'포인트',src:MARK,view:'face'},{n:'피부',rng:[],cols:[['cSkin','피부색',SC]]}]],
+['face','얼굴',[{n:'눈',rng:[['tail','눈꼬리']],cols:EY},G('mo','입',MOUTH,'mouth',[['cMouth','입 안쪽 색',['#ef8088','#e0483e','#ff9ab4','#b83a5c','#f2a07a','#8c4a6e']]]),G('brow','눈썹',BROW,'face',[['cBrow','눈썹 색',HC]]),G('bl','볼터치',BLUSH,'face',[['cBlush','볼 색',['#ff9c86','#ff7fa8','#ffab7a','#e8627a','#c48af0']]]),{multi:'mark',n:'포인트',src:MARK,view:'face'},{n:'피부',rng:[],cols:[['cSkin','피부색',SC]]}]],
 ['act','표정·포즈',[G('ex','표정',EXPR,'head'),G('arm','포즈',POSE,'full'),{n:'고개·크기',rng:[['tilt','고개 기울기'],['size','캐릭터 크기']]},G('emo','감정 표시',EMO,'head')]],
 ['duo','둘이',[{duo:'who',n:'친구'},{duo:'pose',n:'둘이 포즈'},{n:'간격',rng:[['gap','사이 간격']]}]],
 ['hair','머리',[{sets:HSET,n:'세트',cols:[['cHair','머리 색',HC]]},G('front','앞머리',FRONT,'head',[['cHair','머리 색',HC]]),G('back','뒷머리',BACK,'wide',[['cHair','머리 색',HC]]),G('tie','묶음 머리',TIE,'wide',[['cTie','머리끈 색',CC]]),G('aho','더듬이',AHO,'head'),{n:'볼륨',rng:[['vol','옆 볼륨']]},G('str','가닥',[{n:'매끈하게'},{n:'살짝'},{n:'풍성하게'}],'wide'),G('hmode','염색',HMODE,'wide',[['cHair2','염색 색',HC]]),G('shine','윤기',[{n:'보송하게'},{n:'반짝이게'}],'head'),G('bald','있음·없음',[{n:'머리 있음'},{n:'머리 없음'}],'head')]],
