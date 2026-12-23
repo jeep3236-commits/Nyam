@@ -27,6 +27,7 @@
 <section id="side" aria-label="파츠 목록"><div id="subs" role="tablist"></div><div id="panel"></div></section>
 <dialog id="dsave"><h2>저장하기</h2><img id="shot" alt="완성한 캐릭터 미리보기"><div class="row" id="kinds"></div><p id="smsg" role="status"></p><div class="row"><button id="dl" class="main" type="button">PNG 저장</button><button id="dlj" type="button">설정 JSON 저장</button><button type="button" data-x>닫기</button></div></dialog>
 <dialog id="dbox"><h2>보관함</h2><div id="slots"></div><div class="row"><button id="keep" class="main" type="button">지금 캐릭터 보관</button><label class="file">JSON 파일 불러오기<input id="file" type="file" accept=".json,application/json"></label></div><p id="bmsg" role="status">보관함은 이 기기에만 남아요.</p><label for="code">설정 코드 (JSON)</label><textarea id="code" spellcheck="false"></textarea><div class="row"><button id="copy" type="button">코드 복사</button><button id="load2" type="button">코드 불러오기</button><button type="button" data-x>닫기</button></div></dialog>
+<script>addEventListener('error',()=>{const l=document.getElementById('load');if(l){l.textContent='3D 화면을 열 수 없어요. 크롬이나 사파리 최신 버전에서 다시 열어 주세요.';l.style.padding='20px 70px'}},true)</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="js/engine.js?v=1"></script>
 <script src="js/parts.js?v=1"></script>
