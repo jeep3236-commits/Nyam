@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>로우폴리 캐릭터 메이커</title>
+<meta name="description" content="매끈한 로우폴리 그림체의 SD 캐릭터를 조립하는 3D 캐릭터 메이커(픽크루 스타일 드레스업). 왼쪽 메뉴에서 얼굴, 표정과 포즈, 머리, 장식, 옷, 소품, 배경을 고르고 오른쪽 카드에서 파츠와 색을 바꾼다. 친구를 옆에 두고 둘이 하는 포즈도 만든다. 가운데 3D 캐릭터를 돌리고 확대해 보고 PNG나 JSON으로 저장한다. 분홍, 흰색, 연보라 파스텔 화면.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<header>
+<h1>로우폴리 캐릭터 메이커</h1>
+<label class="name"><span>이름</span><input id="name" maxlength="16" autocomplete="off" placeholder="이름을 지어 주세요"></label>
+<button id="box" type="button" data-i="box">보관함</button>
+<button id="save" type="button" data-i="save">저장</button>
+</header>
+<nav id="rail" role="tablist" aria-label="카테고리"></nav>
+<main id="stage" tabindex="0" aria-label="3D 캐릭터. 드래그로 회전, 휠이나 두 손가락으로 확대">
+<canvas id="bg"></canvas><canvas id="gl"></canvas>
+<p id="load">캐릭터를 만드는 중이에요</p>
+<div id="views" role="group" aria-label="보는 방향"></div>
+<div id="who" role="group" aria-label="꾸밀 캐릭터"></div>
+<div id="cam" role="group" aria-label="화면 조절"><button id="zin" type="button" data-i="plus" aria-label="확대"></button><button id="zout" type="button" data-i="minus" aria-label="축소"></button><button id="move" type="button" data-i="pause" aria-label="움직임 끄기" aria-pressed="true"></button></div>
+<div id="acts"><button id="undo" type="button" data-i="undo">이전</button><button id="redo" type="button" data-i="redo">다시</button><button id="rand" type="button" data-i="dice">랜덤</button><button id="reset" type="button" data-i="reset">초기화</button></div>
+</main>
+<section id="side" aria-label="파츠 목록"><div id="subs" role="tablist"></div><div id="panel"></div></section>
+<dialog id="dsave"><h2>저장하기</h2><img id="shot" alt="완성한 캐릭터 미리보기"><div class="row" id="kinds"></div><p id="smsg" role="status"></p><div class="row"><button id="dl" class="main" type="button">PNG 저장</button><button id="dlj" type="button">설정 JSON 저장</button><button type="button" data-x>닫기</button></div></dialog>
+<dialog id="dbox"><h2>보관함</h2><div id="slots"></div><div class="row"><button id="keep" class="main" type="button">지금 캐릭터 보관</button><label class="file">JSON 파일 불러오기<input id="file" type="file" accept=".json,application/json"></label></div><p id="bmsg" role="status">보관함은 이 기기에만 남아요.</p><label for="code">설정 코드 (JSON)</label><textarea id="code" spellcheck="false"></textarea><div class="row"><button id="copy" type="button">코드 복사</button><button id="load2" type="button">코드 불러오기</button><button type="button" data-x>닫기</button></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/engine.js?v=1"></script>
+<script src="js/parts.js?v=1"></script>
+<script src="js/character.js?v=1"></script>
+<script src="js/viewer.js?v=1"></script>
+<script src="js/duo.js?v=1"></script>
+<script src="js/data.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
