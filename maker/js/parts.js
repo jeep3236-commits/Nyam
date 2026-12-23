@@ -62,28 +62,38 @@ const AHO=[{n:'없음'},
 const HY=[[1.03,1.3],[.8,.92],[.45,.42],[.1,-.06],[-.12,-.24],[-.3,-.4],[-.6,-.68],[-.95,-.98],[-1.4,-1.2],[-2,-1.46]];
 const hy=y=>{for(let i=1;i<HY.length;i++)if(y>=HY[i][0]||i==HY.length-1){const[a,b]=HY[i-1],[c,d]=HY[i];return lerp(b,d,clamp((y-a)/(c-a),0,1))}};
 /* 만두처럼 동글한 덩어리. 옆은 둥글게 부풀고 턱선에서 얼굴에 딱 붙음(hx, hz = 얼굴 표면) */
-const HS={x:1.37,y:1.05,z:1.08,cy:.25,cz:-.03,lo:1.18,hx:1.06,hz:.955};
+const HS={x:1.45,y:1.05,z:1.08,cy:.25,cz:-.03,lo:1.42,hx:1.15,hz:.955};
 const smax=(a,b)=>.5*(a+b+Math.sqrt((a-b)**2+.006));
-const hairAt=(th,Y,r=1,lift=0)=>{const w=th*R,cw=Math.cos(w),up=Y>HS.cy,q=Math.sqrt(Math.max(0,1-((Y-HS.cy)/(up?HS.y:HS.lo))**2)),e=lerp(.97,.82,ss(.6,-.3,Y)),z=cw<0?1.2:HS.z;
- const X=up?HS.x*q:smax(HS.x*q,HS.hx),Z=up?z*q:smax(z*q,cw<0?1.0:HS.hz);return V(pw(Math.sin(w),e)*(X*r+lift),Y,HS.cz+pw(cw,e)*(Z*r+lift))};
+const hairAt=(th,Y,r=1,lift=0)=>{const w=th*R,cw=Math.cos(w),up=Y>HS.cy,q=Math.sqrt(Math.max(0,1-((Y-HS.cy)/(up?HS.y:HS.lo))**2)),e=lerp(.97,.82,ss(.6,-.3,Y)),z=cw<0?1.22:HS.z;
+ const X=up?HS.x*q:smax(HS.x*q,HS.hx),Z=up?z*q:smax(z*q,cw<0?1.06:HS.hz);return V(pw(Math.sin(w),e)*(X*r*(1+VOL*.1*Math.abs(Math.sin(w)))+lift),Y,HS.cz+pw(cw,e)*(Z*r+lift))};
+/* 얼굴 표면까지의 거리표. 머리 끝은 여기에 맞춰 피부에 닿음 */
+let VOL=0,HR=null;const headR=(Y,a)=>{if(!HR){HR=[];const nv=70,nu=120;for(let j=0;j<=nv;j++){const o=[];let y=0;for(let i=0;i<=nu;i++){const q=face(i/nu,clamp(j/nv,.01,.99));o.push([Math.atan2(q.x,q.z),Math.hypot(q.x,q.z)]);y+=q.y/(nu+1)}HR.push([y,Array.from({length:37},(_,k)=>{const t=k*5*R;for(let i=1;i<o.length;i++)if(o[i][0]>=t)return lerp(o[i-1][1],o[i][1],clamp((t-o[i-1][0])/((o[i][0]-o[i-1][0])||1),0,1));return o[o.length-1][1]})])}}
+ const y=clamp(Y,-.5,.9),k=clamp(Math.abs(a)/(5*R),0,35.99),k0=k|0,row=n=>lerp(HR[n][1][k0],HR[n][1][k0+1],k-k0);let n=1;while(n<HR.length-1&&HR[n][0]>y)n++;return lerp(row(n-1),row(n),clamp((HR[n-1][0]-y)/((HR[n-1][0]-HR[n][0])||1),0,1))};
+/* 끝(hem)에 가까울수록, 그리고 볼 높이로 내려올수록 얼굴에 밀착 */
+const hug=(th,Y,hem,r,lift=0)=>{const p=hairAt(th,Y,1),a=Math.atan2(p.x,p.z-0),q=Math.hypot(p.x,p.z),F=1-ss(52*R,88*R,Math.abs(a)),k=angOf(Y)/angOf(hem),w=Math.max(ss(.62,.97,k)*lerp(.75,1,F),ss(.1,-.42,Y)*F),
+ /* 앞은 피부에 밀착, 옆과 뒤는 귀를 덮으며 둥글게 */
+ out=(lerp(q,Math.min(q,headR(Y,a)+lerp(.17,.03,F)),w)*r+lift)/q;p.x*=out;p.z*=out;return p};
 const angOf=y=>y>HS.cy?Math.acos(clamp((y-HS.cy)/HS.y,0,1)):Math.PI/2+(HS.cy-y)/HS.y;
 const rOf=(Y,hem,f,tp)=>1-ss(-.7,-1.3,Y)*(tp??.08)+f*1.05*clamp(angOf(Y)/angOf(hem),0,1.1)**3;
 /* 명암은 높이로만 정해서 덩어리와 가닥의 색이 이어짐 */
 const hairK=q=>lerp(1.05,.76,ss(.55,-.95,q.y));
-function hairShell(hem,o){const N=22,P0=hem.map(([a,y,f=0])=>[a,hy(y),f]).sort((a,b)=>b[0]-a[0]),H=[],rs=[],md=o.mode;
+/* 끝선 높이를 주변과 평균 내서, 밀착 정도가 가닥마다 튀지 않게 함 */
+function smoothHem(hem){const P0=hem.map(([a,y])=>[a,hy(y)]).sort((a,b)=>a[0]-b[0]),n=P0.length,raw=Array.from({length:180},(_,i)=>{const t=-180+i*2;let j=P0.findIndex(p=>p[0]>t);const a=j<=0?[P0[n-1][0]-(j?0:360),P0[n-1][1]]:P0[j-1],b=j<0?[P0[0][0]+360,P0[0][1]]:P0[j];return lerp(a[1],b[1],clamp((t-a[0])/((b[0]-a[0])||1),0,1))});
+ const sm=raw.map((_,i)=>{let v=0,w=0;for(let k=-14;k<=14;k++){const g=ga(k,6);v+=raw[(i+k+180)%180]*g;w+=g}return v/w});return th=>{const x=((th+180)%360+360)%360/2,i=x|0;return lerp(sm[i%180],sm[(i+1)%180],x-i)}}
+function hairShell(hem,o){const sm=smoothHem(hem);const N=22,P0=hem.map(([a,y,f=0])=>[a,hy(y),f]).sort((a,b)=>b[0]-a[0]),H=[],rs=[],md=o.mode;
  /* 끝선 사이를 촘촘히 채워 표면을 매끈하게 */
  P0.forEach((p,i)=>{H.push(p);const q=i+1<P0.length?P0[i+1]:[P0[0][0]-360,P0[0][1],P0[0][2]],n=Math.floor((p[0]-q[0])/4.5);for(let k=1;k<=n;k++)H.push([0,1,2].map(j=>lerp(p[j],q[j],k/(n+1))))});
- for(let j=0;j<=N;j++){const t=j/N;rs.push(H.map(([th,y,f])=>{const a=lerp(.04,angOf(y),t),dn=a-Math.PI/2,Y=dn>0?HS.cy-dn*HS.y:HS.cy+Math.cos(a)*HS.y;return hairAt(th,Y,rOf(Y,y,f,o.taper))}))}
+ for(let j=0;j<=N;j++){const t=j/N;rs.push(H.map(([th,y,f])=>{const a=lerp(.04,angOf(y),t),dn=a-Math.PI/2,Y=dn>0?HS.cy-dn*HS.y:HS.cy+Math.cos(a)*HS.y;return hug(th,Y,sm(th),rOf(Y,y,f,o.taper))}))}
  return loft(rs,{flip:1,c1:0,k:(t,i,q)=>hairK(q),m:(t,i)=>{const th=H[i][0];return md==1?ss(.5,.95,t):md==2?(th>-6?1:0):md==4?(Math.abs(th+24)<7||Math.abs(th-52)<6||Math.abs(th+66)<5?ss(.1,.3,t):0):0}})}
 /* 가닥: 머리 표면을 그대로 따라가며 가운데만 볼록한 면. 가장자리는 표면 속으로 스며들어 이음새가 없음 */
 function strand(t0,y0,t1,y1,w,o){const N=22,K=10,rs=[];for(let j=0;j<=N;j++){const t=j/N,Y=lerp(y0,y1,t**1.05),th=lerp(t0,t1,t**.75),b=Math.sin(Math.PI*Math.min(1,.06+t*.94))**.75*(t<.55?1:lerp(1,.86,(t-.55)/.45)),rr=rOf(Y,o.hem,o.f||0,o.tp);
-  const R0=Math.max(.35,Math.hypot(hairAt(th,Y).x,hairAt(th,Y).z)),da=w*b/R0/R;rs.push(Array.from({length:K+1},(_,i)=>{const u=1-i/K*2;return hairAt(th+u*da,Y-Math.abs(u)*0,rr,(o.h||.06)*1.25*b*Math.cos(u*Math.PI/2)**2-.006)}))}
+  const R0=Math.max(.35,Math.hypot(hairAt(th,Y).x,hairAt(th,Y).z)),da=w*b/R0/R;rs.push(Array.from({length:K+1},(_,i)=>{const u=1-i/K*2;return hug(th+u*da,Y,o.sm(th+u*da),rr,(o.h||.06)*1.25*b*Math.cos(u*Math.PI/2)**2-.006)}))}
  const md=o.mode;return loft(rs,{open:1,flip:1,k:(t,i,q)=>hairK(q)*(1-.06*Math.sin(Math.abs(i/K*2-1)*Math.PI)),m:t=>md==1?ss(.5,.95,t):md==2?(t1>0?1:0):md==4&&o.i%3==0?1:0})}
 /* 끝선의 뾰족한 곳마다 가닥을 얹음. lv 1 = 살짝, 2 = 풍성하게 */
-function strands(hem,o,lv){const H=hem.map(([a,y,f=0])=>[a,hy(y),f]).sort((a,b)=>a[0]-b[0]),n=H.length,tips=[];H.forEach((h,i)=>{const a=H[(i+n-1)%n],b=H[(i+1)%n];if(h[1]<=a[1]&&h[1]<=b[1]&&(h[1]<a[1]||h[1]<b[1])&&h[1]<.4&&(!tips.length||h[0]-tips[tips.length-1][0]>(lv>1?11:19)))tips.push(h)});
- return tips.map(([th,y,f],i)=>{const fr=Math.abs(th)<62;return strand(fr?th*.5+(th>0?4:-4):th*.98,fr?1.02:.9-(i%3)*.12,th+(i%2?2:-2),y-(fr?.05:.07)-(i%3)*.025,(fr?.13:.17)+(i%3)*.02,{...o,hem:y,f,tp:o.taper,h:fr?.055:.065,i})})}
+function strands(hem,o,lv){const sm=smoothHem(hem),H=hem.map(([a,y,f=0])=>[a,hy(y),f]).sort((a,b)=>a[0]-b[0]),n=H.length,tips=[];H.forEach((h,i)=>{const a=H[(i+n-1)%n],b=H[(i+1)%n];if(h[1]<=a[1]&&h[1]<=b[1]&&(h[1]<a[1]||h[1]<b[1])&&h[1]<.4&&(!tips.length||h[0]-tips[tips.length-1][0]>(lv>1?11:19)))tips.push(h)});
+ return tips.map(([th,y,f],i)=>{const fr=Math.abs(th)<62;return strand(fr?th*.5+(th>0?4:-4):th*.98,fr?1.02:.9-(i%3)*.12,th+(i%2?2:-2),y-(fr?.05:.07)-(i%3)*.025,(fr?.13:.17)+(i%3)*.02,{...o,sm,hem:y,f,tp:o.taper,h:fr?.055:.065,i})})}
 /* 옆과 뒤로 살짝 삐친 끝 */
-const flicks=lv=>[[84,.1,.2,.1],[-86,.24,.22,.1],[98,-.36,.17,.085],[-100,-.3,.19,.09],[90,.52,.17,.08],[-93,-.06,.16,.08],[140,-.42,.15,.08],[-150,-.36,.15,.08]].slice(0,lv>1?8:4).map(([a,y,o,w])=>sweep([hairAt(a*.97,y+.42,1,-.07),hairAt(a,y+.2,1,-.02),hairAt(a,y+.05,1,.07),hairAt(a*1.02,y-.02,1,o)].map(v=>v.toArray()),[w*.7,w,w*.75,.004],{n:9,seg:8,flat:.5,ref:[Math.sin(a*R),0,Math.cos(a*R)]}));
+const flicks=lv=>[[84,.1,.2,.1],[-86,.24,.22,.1],[98,-.36,.17,.085],[-100,-.3,.19,.09],[90,.52,.17,.08],[-93,-.06,.16,.08],[140,-.42,.15,.08],[-150,-.36,.15,.08]].slice(0,lv>1?8:4).map(([a,y,o,w])=>sweep([hug(a*.97,y+.42,-.65,1,-.07),hug(a,y+.2,-.65,1,-.02),hug(a,y+.05,-.65,1,.06),hug(a*1.02,y-.02,-.65,1,o)].map(v=>v.toArray()),[w*.7,w,w*.75,.004],{n:9,seg:8,flat:.5,ref:[Math.sin(a*R),0,Math.cos(a*R)]}));
 
 /* ───────── 얼굴형 하나로 고정 ───────── */
 

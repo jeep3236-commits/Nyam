@@ -9,8 +9,8 @@ const POSE=[
 {n:'점프',a:[AU,AU],leg:[[.7,0,.35],[.15,0,.5]],jump:1},{n:'허리에 손',a:[[[.86,-.9,-.02],[.66,-1.14,.2]],[[.86,-.9,-.02],[.66,-1.14,.2]]]},
 {n:'달리기',a:[[[.6,-.95,.2],[.56,-.93,.5]],[[.64,-.94,-.12],[.72,-1.06,-.36]]],leg:[[.95,0,.05],[-.75,0,.05]],lean:.1,y:.04}];
 const HMODE=[{n:'단색'},{n:'끝 투톤'},{n:'반반'},{n:'안쪽 염색'},{n:'브릿지'}];
-const HG=g=>at(g,0,.03,-.02,0,0,0,[1.23,1.23,1.07]);
-function build(s,pose){FACET=s.look==1?1:0;const root=grp(),tx=[],PO=pose||POSE[s.arm],EX=EXPR[s.ex];
+const HG=g=>at(g,0,.03,-.02,0,0,0,[1.29*(1+VOL*.09),1.23,1.09]);
+function build(s,pose){FACET=s.look==1?1:0;VOL=s.vol||0;const root=grp(),tx=[],PO=pose||POSE[s.arm],EX=EXPR[s.ex];
  /* 파츠마다 이름 붙은 독립 오브젝트 */
  const part=(n,to=root)=>{const g=grp();g.name=n;to.add(g);return g};
  const neck=part('머리 전체'),trunk=part('몸 전체');let head=part('얼굴',neck),body=part('몸통',trunk);
