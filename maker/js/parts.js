@@ -52,7 +52,7 @@ const FRONT=[
  w:[[[-.14,1.25,-.1],[-.36,1.36,-.02],[-.64,1.29,.06],[-.84,1.12,.1]],[[1.33,.5,.12],[1.52,.34,.16],[1.55,.08,.2],[1.44,-.14,.24]],[[-1.33,.42,.12],[-1.5,.22,.18],[-1.5,-.04,.22],[-1.4,-.22,.25]]]},
 {c:-26,n:'옆가르마',h:[[-76,-.6,.04],[-68,-.2],[-58,-.42,.05],[-46,.05],[-36,.32],[-26,.6],[-14,.38],[0,.12],[14,-.02,.03],[20,.2],[34,-.18,.05],[44,.06],[56,-.42,.06],[66,-.15],[76,-.6,.04]]},
 {n:'삐죽 앞머리',h:sym([[0,-.06,.05],[9,.36],[20,-.14,.07],[31,.32],[44,-.2,.08],[54,.1],[64,-.55,.08],[72,-.2],[80,-.5,.06]])},
-{c:0,n:'깐 머리',h:sym([[0,.66],[16,.62],[32,.52],[46,.32],[56,.05],[64,-.28],[74,-.42,.02]])},
+{q:.1,n:'깐 머리',h:sym([[0,.6],[14,.6],[28,.56],[42,.44],[54,.2],[64,-.1],[74,-.34,.02]])},
 {c:-28,n:'한쪽 눈 가림',h:[[-76,-.55,.03],[-66,-.15],[-54,-.35,.04],[-42,.27],[-28,.6],[-14,.4],[-4,.05],[6,-.3,.05],[17,-.62,.07],[27,-.4,.05],[34,-.6,.05],[48,-.35],[60,-.68,.05],[70,-.3],[78,-.55]]},
 {n:'처피뱅',h:sym([[0,.34],[6,.44],[12,.3],[20,.42],[28,.28],[36,.4],[45,.22],[53,.3],[60,-.3],[68,-.05],[76,-.45]])},
 {n:'히메컷',h:sym([[0,.08],[12,.09],[24,.07],[36,.09],[44,.08],[46,-.76],[56,-.78],[67,-.77],[70,-.4],[79,-.4]])},
@@ -391,6 +391,17 @@ function curlHair(C,front,md){
   const q=hug(th,Y,sm(th),rOf(Y,ey,0,.04),l);q.y+=ov*.018*m;r.push(q);kk.push(lerp(1,lerp(.88,1.03,ss(.32,.9,L)),m*(.15+.85*g))*(ov?.86:1))}rs.push(r);K.push(kk)}
  return loft(rs,{flip:1,c1:0,k:(t,i,q)=>hairK(q)*(K[Math.round(t*(nv+3))][i]??1),m:(t,i)=>{const th=180-i/nu*360;return md==1?ss(.5,.95,t):md==2?(th>-6?1:0):md==4?(Math.abs(th+24)<7||Math.abs(th-52)<6||Math.abs(th+66)<5?ss(.1,.3,t):0):0}})}
 
+/* 앞머리와 뒷머리가 만나는 옆선을 이어 줌. 갈라진 틈은 메우고 바깥 뻗침은 살짝만 */
+function joinHem(F,B,ear,q){const at0=(H,a)=>{const s=[...H].sort((x,y)=>x[0]-y[0]),j=s.findIndex(p=>p[0]>=a);if(j<=0)return s[j?s.length-1:0][1];const x=s[j-1],y=s[j];return lerp(x[1],y[1],(a-x[0])/((y[0]-x[0])||1))};
+ const o=F.filter(p=>Math.abs(p[0])<=(ear&&!q?55:52)).map(p=>[...p]),b=B.filter(p=>Math.abs(p[0])>=(ear&&!q?106:112)).map(([a,y,f=0])=>[a,y,Math.max(-.1,Math.min(.1,f*.4))]);
+ [1,-1].forEach(g=>{if(ear&&!q){const y0=at0(F,g*55);[[60,Math.min(.2,lerp(y0,.05,.5))],[66,-.06],[72,-.22],[76,-.28],[80,-.2],[85,-.02],[91,.05],[97,.04],[102,-.08]].forEach(([a,y])=>o.push([g*a,y,0]));return}
+  const A=[...F,...B].filter(p=>p[0]*g>0).map(p=>[p[0]*g,p[1]]),yf=at0(A,54),bk=B.filter(p=>p[0]*g>=84&&p[0]*g<=128).map(p=>p[1]),yb=bk.length?bk.reduce((a,c)=>a+c,0)/bk.length:yf;
+  for(let a=54;a<=111;a+=3){const e=lerp(Math.min(yf,.1),yb,ss(52,84,a)),y=at0(A,a),w=ss(84,108,a);o.push([g*a,ear?y:lerp(Math.min(y,e),Math.min(y,e+.1),w),ss(80,111,a)*.03])}});
+ /* 옆과 뒤의 끝선을 둥글림 */
+ const all=[...o,...b].sort((x,y)=>x[0]-y[0]),n=all.length,ln=a=>{a=((a+180)%360+360)%360-180;let j=all.findIndex(p=>p[0]>=a);const y=j<0?[all[0][0]+360,all[0][1],all[0][2]||0]:all[j],x=j==0?[all[n-1][0]-360,all[n-1][1],all[n-1][2]||0]:all[(j<0?n:j)-1],u=(a-x[0])/((y[0]-x[0])||1);return[lerp(x[1],y[1],u),lerp(x[2]||0,y[2]||0,u)]},out=q?[]:all.filter(p=>Math.abs(p[0])<=52);
+ for(let a=q?-51:54;a<=306;a+=3){let Y=0,Fl=0,W=0;for(let k=-8;k<=8;k++){const d=k*1.25,wt=Math.exp(-((d/3.1)**2)/2),v=ln(a+d);Y+=v[0]*wt;Fl+=v[1]*wt;W+=wt}out.push([a>180?a-360:a,Y/W,Fl/W])}
+ return out}
+const curlSide=C=>[1,-1].flatMap(g=>[[86,C.side,0],[110,lerp(C.side,C.back,.4),0],[140,C.back,0],[178,C.back,0]].map(([a,y,f])=>[g*a,y,f]));
 /* 묶은 머리: 두피에서 바로 나와 머리 옆을 따라 흐르는 다발. 점 = [각도, 높이, 표면에서 뜬 정도, 반지름] */
 const tailGeo=(P,o={})=>{const cv=new T.CatmullRomCurve3(P.map(p=>p[0])),n=26,m=30,rs=[],ks=[],N=new T.Vector3,S=new T.Vector3,L=P.length-1;
  for(let j=0;j<=n;j++){const t=j/n,c=cv.getPoint(t),tg=cv.getTangent(t),x=t*L,i=Math.min(L-1,x|0),u=x-i,w=lerp(P[i][1],P[i+1][1],u*u*(3-2*u)),row=[],kk=[];N.set(c.x,0,c.z+.03).normalize();N.addScaledVector(tg,-N.dot(tg)).normalize();S.crossVectors(tg,N);
