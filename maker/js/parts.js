@@ -402,6 +402,47 @@ function joinHem(F,B,ear,q){const at0=(H,a)=>{const s=[...H].sort((x,y)=>x[0]-y[
  for(let a=q?-51:54;a<=306;a+=3){let Y=0,Fl=0,W=0;for(let k=-8;k<=8;k++){const d=k*1.25,wt=Math.exp(-((d/3.1)**2)/2),v=ln(a+d);Y+=v[0]*wt;Fl+=v[1]*wt;W+=wt}out.push([a>180?a-360:a,Y/W,Fl/W])}
  return out}
 const curlSide=C=>[1,-1].flatMap(g=>[[86,C.side,0],[110,lerp(C.side,C.back,.4),0],[140,C.back,0],[178,C.back,0]].map(([a,y,f])=>[g*a,y,f]));
+/* ───── 머리 다발 ─────
+   정수리에서 시작한 큼직한 다발이 서로 겹치며 끝으로 모임. 다발마다 폭, 흐름, 겹치는 순서가 다름 */
+const rnd01=n=>{const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)};
+const BLUNT={'짧게 친 머리':.96,'단발':.93,'동그란 보브':.95,'동글 바가지':.95,'빗어 넘긴 뒷머리':.97};
+const TIER={/* 끝 높이, 폭, 들림 */'포슬 샤기컷':[[-.12,15,.035]],'뾰족 더벅머리':[[.16,16,.09],[-.22,14,.07]],'사자 갈기':[[.26,17,.11],[-.1,15,.11],[-.46,14,.09]],'귀 보이는 숏':[[.24,16,.075]],'귀 보이는 갈기':[[.26,17,.11],[-.06,15,.11]],'삐죽 숏':[[.08,16,.07]],'뻗친 숏':[[.08,16,.07]],'긴 층머리':[[-.5,19,.035]],'울프컷':[[-.2,17,.05]],'날개 장발':[[-.65,19,.06]]};
+function mane(FR,BK,hem,o){
+ const cu=BK.curl,WV=cu?(A,Y,y,t)=>(cu.side>-.7?4:cu.side>-1.1?5:6)*ss(.22,.85,t)*Math.sin((1-Y)/(cu.side>-1.1?.78:.9)*6.28319+.9*Math.sin(A*R*2+.5)+.6*Math.sin(A*R*5+1.9)):null,sm=smoothHem(hem),dn=o.dn,Q=FR.q||0,c=FR.c||0,W0=20/dn,blunt=BLUNT[BK.n]||0,pos=[],kk=[],mm=[],ix=[];let id=0;
+ const H=hem.map(([a,y])=>[a,hy(y)]).sort((a,b)=>a[0]-b[0]),n=H.length,at=a=>{a=((a+180)%360+360)%360-180;let j=H.findIndex(p=>p[0]>=a);const y=j<0?[H[0][0]+360,H[0][1]]:H[j],x=j==0?[H[n-1][0]-360,H[n-1][1]]:H[(j<0?n:j)-1];return lerp(x[1],y[1],(a-x[0])/((y[0]-x[0])||1))},
+  env=a=>{let t=0,w=0;for(let k=-9;k<=9;k++){const e=Math.exp(-((k*2.2/8)**2)/2);t+=at(a+k*2.2)*e;w+=e}return t/w},yo=a=>a>Math.PI/2?HS.cy-(a-Math.PI/2)*HS.y:HS.cy+Math.cos(a)*HS.y;
+ /* 다발 하나. A 끝 각도, L/R 갈라지는 경계, y 끝 높이, yv 갈라지기 시작하는 높이, b 끝의 뭉툭함 */
+ const lock=(A,L,R,y,yv,b,z,x={})=>{const mc=x.mc??(o.md==4?([-24,52,-66].some(v=>v>=L&&v<R)&&!x.f?1:0):o.md==2?(((A+180)%360+360)%360-180>(Math.abs(A)<60?c:0)-1?1:0):0),s=++id*3.7+(x.sd||0),M=WV?34:26,K=12,b0=pos.length/3,a1=angOf(y),av=Math.min(a1*.93,angOf(yv)),a0=x.a0??.05,ts=clamp((av-a0)/(a1-a0),.12,.9),fr=1-ss(48,76,Math.abs(A)),r=rnd01(s),r2=rnd01(s+5),
+   bow=x.fol?0:x.bw!=null?x.bw:(r-.5)*(x.bow??lerp(9,7,fr)),hook=x.fol?0:(x.hook??((A-(L+R)/2)*.5+(r2-.5)*7)),tn=1+(rnd01(s+9)-.5)*.05,kf=lerp(.93,.4,fr),HH=(x.h??.05)*Math.min(1.15,(R-L)/16+.25);
+  const map=(th,t)=>lerp(th,c+(th-c)*(kf+(1-kf)*(1-(1-t)**1.75)),fr);
+  for(let j=0;j<=M;j++){const t=1-(1-j/M)**1.25,tt=t<ts?0:(t-ts)/(1-ts),nar=b<.3?lerp(1-tt**1.55,(1-tt)**.62,.14)*(1-b)+b*(1-tt**5):lerp(1,b,1-(1-tt**1.35)**.72),g=ss(.03+.16*r2,.4+.22*r2,t);
+   for(let i=0;i<=K;i++){const u=-Math.cos(i/K*Math.PI),ac=x.fol?angOf(x.fol((L+R)/2+u*(R-L)/2*1.15)):a1,a=lerp(a0,ac,t),au=Math.abs(u),mid=x.fol?(L+R)/2:lerp((L+R)/2,A,Math.min(1,tt*1.1)**1.1),half=(R-L)/2*(b>.9?1.2:1.15),th0=mid+u*half*nar,th=map(th0,t)+bow*Math.sin(Math.PI*t)*g+(!x.fol?2.4*Math.sin(t*5.2+A*.045)*ss(.25,.8,t)*(1-fr*.6):0)+hook*t**3+(WV?WV(A,yo(a),y,t)*(1-fr):0);
+    const cr=b>.9?.01*au**8*ss(.8,1,t):b>.3?.045*au**4*ss(.8,1,t):0,Y=yo(a)+cr,ed=Math.sqrt(Math.max(0,1-au**3.2)),pf=ed*(1-.18*u*(r>.5?1:-1));
+    const tk=b>.9?1-.5*tt*tt:1-tt**2.2;let l=(z*(.25+.75*tk)+HH*pf*tk)*g-.022*(1-ed)-(t<.02?.01:0)+(x.f||0)*ss(.5,1,t)**1.7+.03*ss(.12,-.05,Y)*fr*(Y<.1?1:0);
+    const q=hug(th,Y,sm(th),1-ss(-.7,-1.3,Y)*(BK.t??.06),l);pos.push(q.x,q.y,q.z);kk.push(hairK(q)*tn*lerp(1,lerp(1.025,.8,au**4.5),g)*(1-.05*(1-ss(.05,.5,t))*g)-1);mm.push(o.md==4?mc*ss(.06,.3,t):o.md==2?mc:mCol0(o.md,t,th))}}
+  for(let j=0;j<M;j++)for(let i=0;i<K;i++){const p=b0+j*(K+1)+i,q=p+1,v=p+K+1,w=v+1;ix.push(p,v,q,q,v,w)}
+  if(!x.sub&&!x.no&&b<.9&&R-L>9&&rnd01(s+3)>.28){const sd=rnd01(s+4)>.5?1:-1,w=(R-L)*(.2+.1*r),m=(L+R)/2+sd*(R-L)*(.2+.12*r2);lock(lerp(m,A,.35),m-w,m+w,y+(yv-y)*(.12+.45*r)+.02,y+(yv-y)*.6+.32,.04,z+.03,{sub:1,mc,h:.036,a0:.22+.3*r2,bw:bow+(r-.5)*2,hook:hook+(r2-.5)*5,f:(x.f||0)*1.1})}};
+ /* 앞머리: 원래 끝선의 골과 끝을 그대로 다발 경계로 씀 */
+ const F=H.filter(p=>Math.abs(p[0])<=54),val=[],lim=FR.q?0:52;
+ for(let i=1;i<F.length-1;i++){const p=F[i];if(p[1]>=F[i-1][1]&&p[1]>F[i+1][1]||p[1]>F[i-1][1]&&p[1]>=F[i+1][1])if(!val.length||p[0]-val[val.length-1]>6/dn)val.push(p[0])}
+ let B=lim?[-lim,...val.filter(a=>Math.abs(a)<lim-5),lim]:[-60,-43,-28,-14,0,14,28,43,60];
+ const split=[];B.forEach((a,i)=>{split.push(a);const d=B[i+1]-a;if(d>W0*1.35){const m=Math.max(2,Math.round(d/W0));for(let k=1;k<m;k++)split.push(a+d*k/m+(rnd01(i*7+k)-.5)*d/m*.3)}});B=split;
+ for(let i=0;i<B.length-1;i++){const L=B[i],R=B[i+1];let A=(L+R)/2,y=9;for(let a=L;a<=R;a+=.5){const v=at(a);if(v<y-1e-4){y=v;A=a}}let fl=0,ct=0,sa=0;for(let a=L;a<=R;a+=.5){ct++;if(at(a)<y+.035){fl++;sa+=a}}A=sa/fl;const b=clamp((fl/ct-.42)*1.5,.02,.86);
+  lock(A,L,R,y-(b<.3?.02:0),Math.max(at(L),at(R))+(Q?0:.05),Q?1:b,((i*2+1)%3)*.016,{sd:11,fol:Q?at:0,no:Q?1:0})}
+ /* 옆과 뒤: 폭과 길이를 조금씩 달리한 다발 */
+ const E=B[B.length-1],side=(o0,st,ty,z,f,a0,fol)=>{const cw=st*.52;{const e=ty(180,0,1);if(e)lock(180+(rnd01(st+z*9)-.5)*6,180-cw,180+cw,e[0]-.02,e[1],e[2],z+.02,{sd:77+z*50,f,a0,hook:4,fol:e[2]>.9?fol:0})}[1,-1].forEach(g=>{let a=o0,i=0;const EN=180-cw*.9;while(a<EN-2){const w=Math.min(st*(.8+.45*rnd01(i*3.1+g+z*50+st)),EN-a+3),L=a,R=EN-a-w<st*.45?EN+3:a+w,m=(L+R)/2,e=ty(m,i,g);if(e)lock(g*(m+(rnd01(i+g*2)-.5)*w*.35),g>0?L:-R,g>0?R:-L,e[0],e[1],e[2],z+((i*2+(g>0?0:1))%3)*.014,{sd:40+st+z*100,f,a0,fol:e[2]>.9?fol:0,hook:g*(m<100?-6:(rnd01(i+3)-.5)*11)});a=R>=EN?999:a+w;i++}})};
+ side(E,W0*1.08,(m,i)=>{const y=env(m),d=blunt?.008*((i*2)%3-1):.055*((i*2)%3-1),er=BK.ear&&m<106,v=blunt||er?.04:.2+.08*rnd01(i+7);return[y-(er?0:d)-(blunt||er?0:.03),y-d+v,er?.97:blunt||.04,er]},.0,0,.05,a=>Math.abs(((a+180)%360+360)%360-180)<112?at(a):env(a));
+ (TIER[BK.n]||[]).forEach(([y,st,f],q,A)=>side(q%2?50:44,st/dn,(m,i,g)=>{const e=y+(rnd01(i*5.3+q*3+(g>0?0:7))-.5)*.36;return e<env(m)+.1?null:[e,e+.62,.03]},.045+.02*(A.length-1-q),f,.08));
+ /* 따로 흘러내리는 가는 가닥 */
+ (FR.s||[]).filter(e=>e[4]<.08&&(Q||o.lv>1)).forEach(([t0,,t1,y,w])=>{lock(t1,t1-w*48,t1+w*48,y,y+.55,.03,.07,{h:.034,bow:2,hook:2,a0:.16,no:1,sd:9})});
+ const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('k',new T.Float32BufferAttribute(kk,1));g.setAttribute('m',new T.Float32BufferAttribute(mm,1));g.setIndex(ix);g.computeVertexNormals();
+ /* 다발 밑에 깔리는 속머리 */
+ const bh=[];for(let a=-180;a<180;a+=4){const f=Math.abs(a)<56;bh.push([a,f?at(a):env(a),0])}
+ const nu=bh.length,nv=26,rs=[];for(let j=0;j<=nv;j++){const t=j/nv;rs.push(bh.map((_,i)=>{const[a,y]=bh[nu-1-i],up=Math.abs(a)<56?(Q?.03:.12):BK.ear&&Math.abs(a)<104?.05:.16,w=lerp(.03,angOf(y+up),t),Y=yo(w);return hug(a,Y,sm(a),1-ss(-.7,-1.3,Y)*(BK.t??.06),-.014)}))}
+ return{locks:g,base:loft(rs,{flip:1,c1:0,k:(t,i,q)=>hairK(q),m:(t,i)=>o.md==4?0:mCol0(o.md,t,bh[nu-1-i][0])})}}
+const mCol0=(md,t,th)=>md==1?ss(.5,.95,t):md==2?(th>-6?1:0):md==4?(Math.abs(th+24)<7||Math.abs(th-52)<6||Math.abs(th+66)<5?ss(.1,.3,t):0):0;
+/* 다발 방식을 쓰는 머리: 포마드와 까치 숏 */
+const useMane=(F,B)=>F.n.includes('포마드')||F.n=='까치 앞머리'&&B.n=='귀 보이는 숏';
 /* 묶은 머리: 두피에서 바로 나와 머리 옆을 따라 흐르는 다발. 점 = [각도, 높이, 표면에서 뜬 정도, 반지름] */
 const tailGeo=(P,o={})=>{const cv=new T.CatmullRomCurve3(P.map(p=>p[0])),n=26,m=30,rs=[],ks=[],N=new T.Vector3,S=new T.Vector3,L=P.length-1;
  for(let j=0;j<=n;j++){const t=j/n,c=cv.getPoint(t),tg=cv.getTangent(t),x=t*L,i=Math.min(L-1,x|0),u=x-i,w=lerp(P[i][1],P[i+1][1],u*u*(3-2*u)),row=[],kk=[];N.set(c.x,0,c.z+.03).normalize();N.addScaledVector(tg,-N.dot(tg)).normalize();S.crossVectors(tg,N);
