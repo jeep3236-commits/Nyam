@@ -9,14 +9,14 @@ const POSE=[
 {n:'점프',a:[AU,AU],leg:[[.7,0,.35],[.15,0,.5]],jump:1},{n:'허리에 손',a:[[[.86,-.9,-.02],[.66,-1.14,.2]],[[.86,-.9,-.02],[.66,-1.14,.2]]]},
 {n:'달리기',a:[[[.6,-.95,.2],[.56,-.93,.5]],[[.64,-.94,-.12],[.72,-1.06,-.36]]],leg:[[.95,0,.05],[-.75,0,.05]],lean:.1,y:.04}];
 const HMODE=[{n:'단색'},{n:'끝 투톤'},{n:'반반'},{n:'안쪽 염색'},{n:'브릿지'}];
-const HG=g=>at(g,0,.03,-.02,0,0,0,[1.29*(1+VOL*.09),1.23,1.09]);
+const HG=g=>at(g,0,.03,-.02,0,0,0,[1.13*(1+VOL*.09),1.23,1.07]);
 function build(s,pose){FACET=s.look==1?1:0;VOL=s.vol||0;const root=grp(),tx=[],PO=pose||POSE[s.arm],EX=EXPR[s.ex];
  /* 파츠마다 이름 붙은 독립 오브젝트 */
  const part=(n,to=root)=>{const g=grp();g.name=n;to.add(g);return g};
  const neck=part('머리 전체'),trunk=part('몸 전체');let head=part('얼굴',neck),body=part('몸통',trunk);
  const skin=s.cSkin,SO={f:.12,spec:.03};
  head.add(mesh(FG.clone(),skin,{skin:1,spec:.045,bl:s.bl,bcol:s.cBlush}));
- mir(q=>head.add(mesh(tubeAlong([V(q*.92,-.34,-.06),V(q*1.0,-.34,-.05),V(q*1.08,-.335,-.05),V(q*1.135,-.33,-.06)],t=>ring([.17,.215,.2,.1][Math.min(3,Math.round(t*3))],10).map(([a,b])=>[a*1.12,b*.72]),()=>V(0,0,1),{n:3}),skin,SO)));
+ if(s.bald||BACK[s.back].ear)mir(q=>head.add(mesh(tubeAlong([V(q*.92,-.34,-.06),V(q*1.0,-.34,-.05),V(q*1.08,-.335,-.05),V(q*1.135,-.33,-.06)],t=>ring([.17,.215,.2,.1][Math.min(3,Math.round(t*3))],10).map(([a,b])=>[a*1.12,b*.72]),()=>V(0,0,1),{n:3}),skin,SO)));
  mir(q=>head.add(eye(q,s)));MOUTH[s.mo].f(s.cMouth).forEach(([p,c],i)=>head.add(mesh(fan(p,.003+i*.008,.014+i*.008),c,{f:0,spec:0,glow:.5})));
  const B=BROW[s.brow];if(B.p)mir(q=>head.add(mesh(fan(ribbon(B.p.map(([x,y])=>[q*(CX+x),-.06+y]),B.w),.003,.016),s.cBrow,{f:0,spec:0,glow:.4})));
  const spot=(p,c,l=.012)=>head.add(mesh(fan(p,.003,l),c,{f:0,glow:.6,spec:0})),M=s.mark;
@@ -27,7 +27,7 @@ function build(s,pose){FACET=s.look==1?1:0;VOL=s.vol||0;const root=grp(),tx=[],P
  /* 머리 */
  head=part('머리카락',neck);
  const md=s.hmode,c2=md&&md!=3?s.cHair2:s.cHair,ho={c2,inn:md==3?s.cHair2:shade(s.cHair,-.3),hair:s.shine?2:1,f:0,spec:0};
- if(!s.bald){const K=BACK[s.back];PART=FRONT[s.front].c??null;QUIFF=FRONT[s.front].q||0;if(K.ear)mir(q=>{head.add(at(mesh(blob(.17,.2,.13,10,7),s.cSkin,{skin:1}),q*1.05,-.4,-.02))});const eh=K.ear?([a,y,f])=>[a,Math.abs(a)>56?Math.max(y,lerp(-.3,.02,ss(56,68,Math.abs(a)))):y,f]:x=>x,hem=[...FRONT[s.front].h.map(eh),...K.h],lv=s.str??1,q={mode:md,taper:K.t};head.add(mesh(K.curl?curlHair(K.curl,FRONT[s.front].h,md):hairShell(hem,q),s.cHair,ho));if(K.curl)q.sm0=curlHair.sm;if(lv){(EARS.some(k=>s.deco[k])?[]:FRONT[s.front].w||[]).slice(0,lv>1?3:2).forEach(p=>head.add(mesh(sweep(p,[.02,.016,.012,.003],{n:16,seg:5}),s.cHair,ho)));strands(hem,q,lv,K.ear&&FRONT[s.front].s?FRONT[s.front].s.filter(a=>Math.abs(a[2])<58):FRONT[s.front].s,K.s).forEach(g=>head.add(mesh(g,s.cHair,ho)));(K.p||[]).forEach(p=>head.add(mesh(spikeGeo(p),s.cHair,ho)));(K.s?[]:flicks(lv)).forEach((g,i)=>head.add(mesh(g,md==2&&i%2==0?s.cHair2:s.cHair,ho)))}
+ if(!s.bald){const K=BACK[s.back];PART=FRONT[s.front].c??null;QUIFF=FRONT[s.front].q||0;const eh=K.ear&&!FRONT[s.front].q?([a,y,f])=>[a,Math.abs(a)>56?Math.max(y,lerp(-.3,.02,ss(56,68,Math.abs(a)))):y,f]:x=>x,hem=[...FRONT[s.front].h.map(eh),...K.h],lv=s.str??1,q={mode:md,taper:K.t};head.add(mesh(K.curl?curlHair(K.curl,FRONT[s.front].h,md):hairShell(hem,q),s.cHair,ho));if(K.curl)q.sm0=curlHair.sm;if(lv){(EARS.some(k=>s.deco[k])?[]:FRONT[s.front].w||[]).slice(0,lv>1?3:2).forEach(p=>head.add(mesh(sweep(Math.abs(p[3][0])>1.3?p.map(([x,y,z])=>[x*.84,y,z]):p,[.02,.016,.012,.003],{n:16,seg:5}),s.cHair,ho)));strands(hem,q,lv,K.ear&&FRONT[s.front].s?FRONT[s.front].s.filter(a=>Math.abs(a[2])<58):FRONT[s.front].s,K.s).forEach(g=>head.add(mesh(g,s.cHair,ho)));(K.p||[]).forEach(p=>head.add(mesh(spikeGeo(p),s.cHair,ho)));}
   const mm=q=>md==2&&q>0?1:0,sq=p=>p.map(([x,y,z])=>[x,y<-.5?-.5+(y+.5)*.7:y,z]);
   const L=(p,r,o={})=>mesh(sweep(sq(p),r,{seg:8,ref:[0,0,1],...o,tip:md==1,m:mm(p[p.length-1][0])}),s.cHair,{...ho,inn:s.cHair}),Bn=(x,y,z,a,b,c)=>at(mesh(blob(x,y,z,9,6),md==2&&a>0?s.cHair2:s.cHair,ho),a,b,c),g=grp();
   (TIE[s.tie].f?.(L,Bn)||[]).forEach(m=>g.add(m));(AHO[s.aho].f?.(L)||[]).forEach(m=>g.add(m));
