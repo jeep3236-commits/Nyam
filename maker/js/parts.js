@@ -82,7 +82,10 @@ const BACK=[
 {n:'뾰족 더벅머리',h:cutBack(S13,.2),get s(){return fan2(real(both(S13)),.17,.1,{k:.93,y:1.2})},p:spikes([[.78,42,9,.9],[.4,66,10],[.02,80,10],[-.34,88,9,.9]],.3,.15)},
 {n:'사자 갈기',h:cutBack(S14,.24),get s(){return fan2(real(both(S14)),.19,.12,{k:.93,y:1.2})},p:spikes([[.85,34,10],[.48,60,11,1.1],[.1,74,11,1.15],[-.28,82,11,1.1],[-.62,90,9]],.42,.18)},
 {n:'동글 바가지',h:cutBack(S15,.05),get s(){return fan2(real(both(S15)),.2,.075,{k:.93,y:1.2,d:.01})}},
-{n:'귀 보이는 숏',ear:1,h:cutBack(S16,.1),get s(){return fan2(real(both(S16)),.17,.085,{k:.93,y:1.2})},p:spikes([[.92,28,9,1],[.56,64,8,.7],[.2,96,6,.55]],.3,.14)}];
+{n:'귀 보이는 숏',ear:1,h:cutBack(S16,.1),get s(){return fan2(real(both(S16)),.17,.085,{k:.93,y:1.2})},p:spikes([[.92,28,9,1],[.56,64,8,.7],[.2,96,6,.55]],.3,.14)},
+{n:'살짝 곱슬 숏컷',s:[],h:[],curl:{side:-.5,back:-.74,k:14,A:.09,w:.95,la:.75,sc:.15,fl:.05}},
+{n:'살짝 곱슬 단발',s:[],h:[],curl:{side:-.88,back:-1.02,k:13,A:.105,w:1.2,la:.9,sc:.17,fl:.07}},
+{n:'살짝 곱슬 긴 머리',s:[],h:[],curl:{side:-1.4,back:-1.8,k:12,A:.12,w:1.4,la:1.0,sc:.22,fl:.1}}];
 const mir=f=>[1,-1].map(f);
 const TIE=[
 {n:'없음'},
@@ -137,8 +140,8 @@ function strand(t0,y0,t1,y1,w,o){const N=22,K=10,rs=[];for(let j=0;j<=N;j++){con
   const R0=Math.max(.35,Math.hypot(hairAt(th,Y).x,hairAt(th,Y).z)),da=w*b/R0/R;rs.push(Array.from({length:K+1},(_,i)=>{const u=1-i/K*2;return hug(th+u*da,Y,o.sm(th+u*da),rr,(o.h||.06)*1.25*b*Math.cos(u*Math.PI/2)**2-.006)}))}
  const md=o.mode;return loft(rs,{open:1,flip:1,k:(t,i,q)=>hairK(q)*(1-.06*Math.sin(Math.abs(i/K*2-1)*Math.PI)),m:t=>md==1?ss(.5,.95,t):md==2?(t1>0?1:0):md==4&&o.i%3==0?1:0})}
 /* 끝선의 뾰족한 곳마다 가닥을 얹음. lv 1 = 살짝, 2 = 풍성하게 */
-function strands(hem,o,lv,own,back){const sm=smoothHem(hem),H=hem.map(([a,y,f=0])=>[a,hy(y),f]).sort((a,b)=>a[0]-b[0]),n=H.length,tips=[];H.forEach((h,i)=>{const a=H[(i+n-1)%n],b=H[(i+1)%n];if(h[1]<=a[1]&&h[1]<=b[1]&&(h[1]<a[1]||h[1]<b[1])&&h[1]<.4&&(!own||Math.abs(h[0])>81)&&(!back||Math.abs(h[0])<81)&&(!tips.length||h[0]-tips[tips.length-1][0]>(lv>1?11:19)))tips.push(h)});
- return [...(own||[]),...(back||[])].map(([a,b,c,d,w,h,wv,f],i)=>strand(a,b,c,d,w,{...o,sm,hem:f?d:-.5,f:f||0,h,i,wv,arch:Math.abs(c)<80,fade:Math.abs(c)>80})).concat(tips.map(([th,y,f],i)=>{const fr=Math.abs(th)<62;return strand(fr?th*.5+(th>0?4:-4):th*.98,fr?1.02:.9-(i%3)*.12,th+(i%2?2:-2),y-(fr?.05:.07)-(i%3)*.025,(fr?.13:.17)+(i%3)*.02,{...o,sm,hem:y,f,tp:o.taper,h:fr?.055:.065,i})}))}
+function strands(hem,o,lv,own,back){const lim=o.sm0?58:81,sm=o.sm0||smoothHem(hem),H=hem.map(([a,y,f=0])=>[a,hy(y),f]).sort((a,b)=>a[0]-b[0]),n=H.length,tips=[];H.forEach((h,i)=>{const a=H[(i+n-1)%n],b=H[(i+1)%n];if(h[1]<=a[1]&&h[1]<=b[1]&&(h[1]<a[1]||h[1]<b[1])&&h[1]<.4&&(!own||Math.abs(h[0])>81)&&(!back||Math.abs(h[0])<lim)&&(!tips.length||h[0]-tips[tips.length-1][0]>(lv>1?11:19)))tips.push(h)});
+ return [...(own||[]).filter(a=>!o.sm0||Math.abs(a[2])<lim),...(back||[])].map(([a,b,c,d,w,h,wv,f],i)=>strand(a,b,c,d,w,{...o,sm,hem:f?d:-.5,f:f||0,h,i,wv,arch:Math.abs(c)<80,fade:Math.abs(c)>80})).concat(tips.map(([th,y,f],i)=>{const fr=Math.abs(th)<62;return strand(fr?th*.5+(th>0?4:-4):th*.98,fr?1.02:.9-(i%3)*.12,th+(i%2?2:-2),y-(fr?.05:.07)-(i%3)*.025,(fr?.13:.17)+(i%3)*.02,{...o,sm,hem:y,f,tp:o.taper,h:fr?.055:.065,i})}))}
 const spikeGeo=([a,y,o,w])=>{const q=((a+180)%360+360)%360-180,g=Math.sign(q)*(Math.abs(q)<90?4:-3);return sweep([hug(a,Math.min(1.2,y+.62),-.65,1,-.1),hug(a,y+.36,-.65,1,-.075),hug(a+g*.4,y+.12,-.65,1,-.03),hug(a+g,y-.1,-.65,1,o*.3),hug(a+g*1.6,y-.27,-.65,1,o*.86)].map(v=>v.toArray()),[w*.7,w*1.05,w*1.05,w*.62,.004],{n:12,seg:8,flat:.5,ref:[Math.sin(a*R),0,Math.cos(a*R)]})};
 /* 옆과 뒤로 살짝 삐친 끝 */
 const flicks=lv=>[[84,.1,.2,.1],[-86,.24,.22,.1],[98,-.36,.17,.085],[-100,-.3,.19,.09],[90,.52,.17,.08],[-93,-.06,.16,.08],[140,-.42,.15,.08],[-150,-.36,.15,.08]].slice(0,lv>1?8:4).map(([a,y,o,w])=>sweep([hug(a*.97,y+.42,-.65,1,-.07),hug(a,y+.2,-.65,1,-.02),hug(a,y+.05,-.65,1,.06),hug(a*1.02,y-.02,-.65,1,o)].map(v=>v.toArray()),[w*.7,w,w*.75,.004],{n:9,seg:8,flat:.5,ref:[Math.sin(a*R),0,Math.cos(a*R)]}));
@@ -360,7 +363,19 @@ const EMO=[{n:'없음'},
 
 
 
+/* 자연스러운 곱슬: 한 덩어리 표면에 굵기와 박자가 제각각인 느슨한 결. 위는 펴지고 끝으로 갈수록 말림 */
+function curlHair(C,front,md){
+ const FH=[...front].sort((a,b)=>a[0]-b[0]),fh=th=>{const j=FH.findIndex(p=>p[0]>th);if(j<=0)return FH[j?FH.length-1:0][1];const a=FH[j-1],b=FH[j];return lerp(a[1],b[1],(th-a[0])/(b[0]-a[0]))};
+ const S=(x,n,o)=>Math.sin(x*R*n+o),raw=th=>{const a=Math.abs(th);return lerp(lerp(fh(clamp(th,-57,57)),C.side,ss(56,80,a)),C.back,ss(82,140,a))+.045*S(th,3,.8)*ss(75,95,a)},mk0=th=>ss(54,78,Math.abs(th));
+ const wv=(th,Y,e)=>{const d=clamp((1-Y)/(1-e),0,1);/* 정수리 0, 끝 1 */return Math.sin(Math.pow(d,1.25)*(1-e)/C.la*6.28319+1.1*S(th,2,.5)+.8*S(th,5,1.9))*ss(.15,.8,d)};
+ const ph=(th,Y,e)=>C.k*(th+2.5*S(th,2,1.1)+3.2*S(th,3,4)+2.2*S(th,7,.3))*R+C.w*wv(th,Y,e)*(1+.35*S(th,4,2.2)),lobe=x=>Math.sqrt(.1+.9*Math.cos(x/2)**2);
+ const hem=th=>{const y=hy(raw(th)),L=lobe(ph(th,y,y));return y-C.sc*(L**1.5-.5)*(1+.4*S(th,5,.7))*mk0(th)},sm=smoothHem(Array.from({length:120},(_,i)=>[-178.5+i*3,raw(-178.5+i*3)]));
+ const nu=330,nv=66,rs=[],K=[];curlHair.sm=sm;for(let j=0;j<=nv+3;j++){const t=Math.min(1,j/nv),ov=Math.max(0,j-nv),r=[],kk=[];for(let i=0;i<nu;i++){const th=180-i/nu*360,ey=hem(th),a=lerp(.04,angOf(ey),t),Y=a>Math.PI/2?HS.cy-(a-Math.PI/2)*HS.y:HS.cy+Math.cos(a)*HS.y,m=mk0(th),g=ss(.15,.95,t),x=ph(th,Y,ey),L=lobe(x),L2=lobe(x*2+1.7+S(th,3,0));
+  const l=m*(C.A*(.12+.88*g)*(1+.3*S(th,4,.9))*(L-.4+.22*(L2-.6)*g)+C.A*.32*wv(th+9,Y,ey)*g+C.fl*ss(.72,1,t)*(1+.6*S(th,6,1))+.02)*Math.sqrt(1-ss(.95,1,t)*.6)-ov*.03;
+  const q=hug(th,Y,sm(th),rOf(Y,ey,0,.04),l);q.y+=ov*.018*m;r.push(q);kk.push(lerp(1,lerp(.88,1.03,ss(.32,.9,L)),m*(.15+.85*g))*(ov?.86:1))}rs.push(r);K.push(kk)}
+ return loft(rs,{flip:1,c1:0,k:(t,i,q)=>hairK(q)*(K[Math.round(t*(nv+3))][i]??1),m:(t,i)=>{const th=180-i/nu*360;return md==1?ss(.5,.95,t):md==2?(th>-6?1:0):md==4?(Math.abs(th+24)<7||Math.abs(th-52)<6||Math.abs(th+66)<5?ss(.1,.3,t):0):0}})}
+
 /* 앞, 뒤, 묶음을 한 번에 고르는 머리 세트 */
 const HSET=[
 {n:'커튼 5대5',set:{front:2,back:0,tie:0,aho:0}},{n:'포슬 꽁지머리',set:{front:12,back:10,tie:2,aho:0}},{n:'풀뱅 보브',set:{front:13,back:11,tie:0,aho:0}},{n:'살랑 긴 머리',set:{front:14,back:12,tie:0,aho:0}},
-{n:'일자 숏컷',set:{front:0,back:0,tie:0,aho:0}},{n:'덮수룩 울프',set:{front:10,back:4,tie:0,aho:0}},{n:'히메 장발',set:{front:8,back:6,tie:0,aho:0}},{n:'높은 양갈래',set:{front:0,back:5,tie:3,aho:0}},{n:'삐죽 숏',set:{front:4,back:9,tie:0,aho:1}},{n:'포니테일',set:{front:1,back:0,tie:1,aho:0}},{n:'양 똥머리',set:{front:7,back:2,tie:7,aho:0}},{n:'낮은 양갈래',set:{front:14,back:0,tie:4,aho:0}},{n:'까치 숏',set:{front:15,back:16,tie:0,aho:0}},{n:'더벅',set:{front:16,back:13,tie:0,aho:0}},{n:'바가지 긴 앞머리',set:{front:16,back:15,tie:0,aho:2}},{n:'7대3 바가지',set:{front:18,back:15,tie:0,aho:0}},{n:'깐 머리 가닥',set:{front:19,back:0,tie:0,aho:2}},{n:'사자 갈기',set:{front:10,back:14,tie:0,aho:2}},{n:'포슬 뻗침',set:{front:12,back:13,tie:0,aho:1}},{n:'M자 더벅',set:{front:9,back:13,tie:0,aho:0}},{n:'땋은 양갈래',set:{front:0,back:0,tie:5,aho:0}},{n:'쓸어내린 바가지',set:{front:17,back:15,tie:0,aho:0}},{n:'옆 꽁지',set:{front:18,back:0,tie:10,aho:1}},{n:'일자 긴 생머리',set:{front:0,back:6,tie:0,aho:0}},{n:'쓸어내린 갈기',set:{front:17,back:14,tie:0,aho:3}},{n:'7대3 꽁지',set:{front:18,back:0,tie:2,aho:1}},{n:'단정한 일자 숏',set:{front:0,back:16,tie:0,aho:0}}];
+{n:'일자 숏컷',set:{front:0,back:0,tie:0,aho:0}},{n:'덮수룩 울프',set:{front:10,back:4,tie:0,aho:0}},{n:'히메 장발',set:{front:8,back:6,tie:0,aho:0}},{n:'높은 양갈래',set:{front:0,back:5,tie:3,aho:0}},{n:'삐죽 숏',set:{front:4,back:9,tie:0,aho:1}},{n:'포니테일',set:{front:1,back:0,tie:1,aho:0}},{n:'양 똥머리',set:{front:7,back:2,tie:7,aho:0}},{n:'낮은 양갈래',set:{front:14,back:0,tie:4,aho:0}},{n:'까치 숏',set:{front:15,back:16,tie:0,aho:0}},{n:'더벅',set:{front:16,back:13,tie:0,aho:0}},{n:'바가지 긴 앞머리',set:{front:16,back:15,tie:0,aho:2}},{n:'7대3 바가지',set:{front:18,back:15,tie:0,aho:0}},{n:'깐 머리 가닥',set:{front:19,back:0,tie:0,aho:2}},{n:'사자 갈기',set:{front:10,back:14,tie:0,aho:2}},{n:'포슬 뻗침',set:{front:12,back:13,tie:0,aho:1}},{n:'M자 더벅',set:{front:9,back:13,tie:0,aho:0}},{n:'땋은 양갈래',set:{front:0,back:0,tie:5,aho:0}},{n:'쓸어내린 바가지',set:{front:17,back:15,tie:0,aho:0}},{n:'옆 꽁지',set:{front:18,back:0,tie:10,aho:1}},{n:'일자 긴 생머리',set:{front:0,back:6,tie:0,aho:0}},{n:'쓸어내린 갈기',set:{front:17,back:14,tie:0,aho:3}},{n:'7대3 꽁지',set:{front:18,back:0,tie:2,aho:1}},{n:'단정한 일자 숏',set:{front:0,back:16,tie:0,aho:0}},{n:'살짝 곱슬 숏컷',set:{front:10,back:17,tie:0,aho:0}},{n:'살짝 곱슬 단발',set:{front:0,back:18,tie:0,aho:0}},{n:'살짝 곱슬 긴 머리',set:{front:9,back:19,tie:0,aho:0}}];
