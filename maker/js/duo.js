@@ -37,5 +37,5 @@ function buildDuo(w){const D0=duoOf(w),G2=grp(),chars=[D0.a,D0.b].map((p,k)=>{co
   if(D0.tall&&k)u.y0+=1.62*2*(w.a[0].size||0)*.16;g.position.y=u.y0;G2.add(g);return g});
  if(D0.heart)G2.add(at(grp(...EMO[2].f()),0,1.36,.5,0,0,0,1.1));if(D0.prop)G2.add(DPROP[D0.prop]());
  G2.userData={duo:chars,tx:chars.flatMap(g=>g.userData.tx),y0:0};return G2}
-function duoView(w,u,face){const D0=duoOf(w),h=Math.max(...w.a.map((s,k)=>tall(s)+(k&&D0.b.y>.5?D0.b.y:0)+(s.size||0)*.5)),t=1.56+h+(D0.prop=='umbrella'?1.35:D0.heart?.35:0)+(D0.a.jump?.4:0),x=Math.max(D0.a.x,D0.b.x)+Math.max(0,w.gap||0)*.3,W=2*x+3.0+(w.a.some(s=>[3,4,9,10].includes(s.tie)||s.deco.straw||s.deco.witch)?1:0);
+function duoView(w,u,face){const D0=duoOf(w),h=Math.max(...w.a.map((s,k)=>tall(s)+(k&&D0.b.y>.5?D0.b.y:0)+(s.size||0)*.5)),t=1.56+h+(D0.prop=='umbrella'?1.35:D0.heart?.35:0)+(D0.a.jump?.4:0),x=Math.max(D0.a.x,D0.b.x)+Math.max(0,w.gap||0)*.3,W=2*x+3.0+(w.a.some(s=>s.deco.straw||s.deco.witch)?1:0);
  if(face)return{y:(t-1.0)/2,h:t+1.05,w:Math.min(W,5.6),lw:460};return{y:(t-1.75)/2,h:t+2.0,w:W,lw:560}}

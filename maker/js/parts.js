@@ -69,10 +69,10 @@ const FRONT=[
 {c:0,n:'가닥 내린 깐 머리',h:cut(F19,.18),get s(){return[...part(real(F19),0,.2,.08),[2,1.14,19,-.16,.05,.09],[3,1.14,30,-.32,.042,.09],[-2,1.14,-24,-.3,.055,.1],[-3,1.14,-34,-.16,.04,.09]]},w:[WR,WL,WQ]},
 {c:11,n:'한쪽 연 앞머리',h:[...cut(F20,.18),[-2,.3],[1,.54],[5,.62],[20,.62],[25,.52],[29,.22],...cut(F20b,.16)],get s(){return[...real(F20).map(([t,y],i)=>[8+(t-8)*.06,1.18,t,y-.05,.16*(1+(i%3-1)*.12),.06]),...real(F20b).map(([t,y],i)=>[13+(t-13)*.06,1.18,t,y-.05,.13*(1+(i%3-1)*.12),.06]),[9,1.14,3,-.22,.03,.07],[12,1.14,37,-.34,.03,.07]]},w:[WL,WQ,WR]},
 {n:'느슨한 포마드',q:.24,h:[[-80,-.2],[-76,-.26],[-70,-.14],[-64,.06],[-57,.26],[-46,.46],[-32,.56],[-20,.6],[-8,.55],[6,.57],[20,.58],[34,.54],[47,.42],[57,.26],[64,.06],[70,-.14],[76,-.26],[80,-.2]],
- s:[[-26,1.22,-56,.56,.17,.07],[-23,1.22,-42,.55,.16,.08],[-20,1.22,-27,.62,.13,.08],[-14,1.22,-11,.62,.15,.1],[-8,1.22,5,.62,.16,.1],[-2,1.22,21,.62,.16,.1],[6,1.22,37,.58,.17,.09],[14,1.2,53,.56,.17,.07],
+ s:[[-26,1.22,-56,.56,.17,0.039],[-23,1.22,-42,.55,.16,0.044],[-20,1.22,-27,.62,.13,0.044],[-14,1.22,-11,.62,.15,0.055],[-8,1.22,5,.62,.16,0.055],[-2,1.22,21,.62,.16,0.055],[6,1.22,37,.58,.17,0.050],[14,1.2,53,.56,.17,0.039],
  [-10,1.12,18,-.18,.075,.06],[-8,1.12,28,.04,.045,.05],[-19,1.1,-9,.12,.03,.05]]},
 {n:'흘러내린 포마드',q:.21,h:sym([[0,.62],[12,.57],[26,.57],[40,.5],[53,.32],[59,.2],[65,.02],[70,-.14],[76,-.26],[80,-.2]]),
- s:[[14,1.2,55,.56,.17,.07],[10,1.22,41,.55,.17,.09],[6,1.22,25,.62,.16,.1],[2,1.22,9,.64,.15,.1],[-14,1.2,-55,.56,.17,.07],[-10,1.22,-41,.55,.17,.09],[-6,1.22,-25,.62,.16,.1],[-2,1.22,-8,.64,.15,.1],
+ s:[[14,1.2,55,.56,.17,0.039],[10,1.22,41,.55,.17,0.050],[6,1.22,25,.62,.16,0.055],[2,1.22,9,.64,.15,0.055],[-14,1.2,-55,.56,.17,0.039],[-10,1.22,-41,.55,.17,0.050],[-6,1.22,-25,.62,.16,0.055],[-2,1.22,-8,.64,.15,0.055],
  [4,1.12,25,-.2,.075,.06],[5,1.1,35,-.02,.036,.05],[-4,1.12,-22,-.12,.062,.06],[-5,1.1,-32,.1,.03,.05]]}];
 const BACK=[
 {n:'숏컷',h:sym([[90,-.62,.02],[100,-.42],[111,-.7,.02],[123,-.5],[136,-.76],[150,-.55],[165,-.8],[180,-.6]])},
@@ -123,7 +123,7 @@ const AHO=[{n:'없음'},
 const HY=[[1.03,1.3],[.8,.92],[.45,.42],[.1,-.06],[-.12,-.24],[-.3,-.4],[-.6,-.68],[-.95,-.98],[-1.4,-1.2],[-2,-1.46]];
 const hy=y=>{for(let i=1;i<HY.length;i++)if(y>=HY[i][0]||i==HY.length-1){const[a,b]=HY[i-1],[c,d]=HY[i];return lerp(b,d,clamp((y-a)/(c-a),0,1))}};
 /* 만두처럼 동글한 덩어리. 옆은 둥글게 부풀고 턱선에서 얼굴에 딱 붙음(hx, hz = 얼굴 표면) */
-const HS={x:1.23,y:1.05,z:1.08,cy:.25,cz:-.03,lo:1.42,hx:1.09,hz:.955};
+const HS={x:1.11,y:1.05,z:1.08,cy:.25,cz:-.03,lo:1.42,hx:1.05,hz:.955};
 const smax=(a,b)=>.5*(a+b+Math.sqrt((a-b)**2+.006));
 const hairAt=(th,Y,r=1,lift=0)=>{const w=th*R,cw=Math.cos(w),up=Y>HS.cy,q=Math.sqrt(Math.max(0,1-((Y-HS.cy)/(up?HS.y:HS.lo))**2)),e=lerp(.97,.82,ss(.6,-.3,Y)),z=cw<0?1.09:HS.z;
  const X=up?HS.x*q:smax(HS.x*q,HS.hx),Z=up?z*q:smax(z*q,cw<0?.98:HS.hz);return V(pw(Math.sin(w),e)*(X*r*(1+VOL*.1*Math.abs(Math.sin(w)))+lift),Y,HS.cz+pw(cw,e)*(Z*r+lift))};
@@ -135,9 +135,9 @@ let VOL=0,HR=null;const headR=(Y,a)=>{if(!HR){HR=[];const nv=70,nu=120;for(let j
 let PART=null,QUIFF=0;/* QUIFF = 앞을 띄워 넘긴 높이 */
 const quiff=(th,Y)=>QUIFF?QUIFF*Math.exp(-((th/50)**4))*ss(.5,.86,Y)*ss(1.36,1.0,Y):0;
 const puff=(th,Y)=>PART==null||Math.abs(th)>80?0:.075*(Math.exp(-(((th-PART-15)/15)**2))+Math.exp(-(((th-PART+15)/15)**2)))*ss(-.05,.5,Y)*ss(1.28,1.0,Y);
-const hug=(th,Y,hem,r,lift=0)=>{const qf=quiff(th,Y);lift+=puff(th,Y)+qf*.5;const p=hairAt(th,Y,1),a=Math.atan2(p.x,p.z-0),q=Math.hypot(p.x,p.z),F=1-ss(52*R,88*R,Math.abs(a)),k=angOf(Y)/angOf(hem),w=Math.max(ss(.62,.97,k)*lerp(.75,1,F),ss(.1,-.42,Y)*F),
+const hug=(th,Y,hem,r,lift=0)=>{const qf=quiff(th,Y);lift+=puff(th,Y)-qf*.3;const p=hairAt(th,Y,1),a=Math.atan2(p.x,p.z-0),q=Math.hypot(p.x,p.z),F=1-ss(52*R,88*R,Math.abs(a)),k=angOf(Y)/angOf(hem),w=Math.max(ss(.62,.97,k)*lerp(.75,1,F),ss(.1,-.42,Y)*F),
  /* 앞은 피부에 밀착, 옆과 뒤는 귀를 덮으며 둥글게 */
- out0=(lerp(q,Math.min(q,headR(Y,a)+lerp(.11,.03,F)),w)*r+lift)/q;let out=out0;{const mn=(headR(Y,a)+.055)*(1-F)*(Y>-.8&&Y<.3?1:0),q1=q*out;if(q1<mn&&r>.9&&lift>-.05)out=mn/q}p.x*=out;p.z*=out;if(QUIFF)p.y+=QUIFF*.88*Math.exp(-((p.x/1.12)**4))*ss(-.75,.45,p.z)*ss(.5,.95,Y);return p};
+ out0=(lerp(q,Math.min(q,headR(Y,a)+lerp(.07,.03,F)),w)*r+lift)/q;let out=out0;{const mn=(headR(Y,a)+.045)*(1-F)*(Y>-.8&&Y<.3?1:0),q1=q*out;if(q1<mn&&r>.9&&lift>-.05)out=mn/q}p.x*=out;p.z*=out;if(QUIFF)p.y+=QUIFF*.1*Math.exp(-((p.x/1.12)**4))*ss(-.75,.45,p.z)*ss(.5,.95,Y);return p};
 const angOf=y=>y>HS.cy?Math.acos(clamp((y-HS.cy)/HS.y,0,1)):Math.PI/2+(HS.cy-y)/HS.y;
 const rOf=(Y,hem,f,tp)=>1-ss(-.7,-1.3,Y)*(tp??.08)+f*1.05*clamp(angOf(Y)/angOf(hem),0,1.1)**3;
 /* 명암은 높이로만 정해서 덩어리와 가닥의 색이 이어짐 */
@@ -158,7 +158,7 @@ function strand(t0,y0,t1,y1,w,o){const N=22,K=10,rs=[];for(let j=0;j<=N;j++){con
 /* 끝선의 뾰족한 곳마다 가닥을 얹음. lv 1 = 살짝, 2 = 풍성하게 */
 function strands(hem,o,lv,own,back){const lim=o.sm0?58:81,sm=o.sm0||smoothHem(hem),H=hem.map(([a,y,f=0])=>[a,hy(y),f]).sort((a,b)=>a[0]-b[0]),n=H.length,tips=[];H.forEach((h,i)=>{const a=H[(i+n-1)%n],b=H[(i+1)%n];if(h[1]<=a[1]&&h[1]<=b[1]&&(h[1]<a[1]||h[1]<b[1])&&h[1]<.4&&(!own||Math.abs(h[0])>81)&&(!back||Math.abs(h[0])<lim)&&(!tips.length||h[0]-tips[tips.length-1][0]>(lv>1?11:19)))tips.push(h)});
  return [...(own||[]).filter(a=>!o.sm0||Math.abs(a[2])<lim),...(back||[])].map(([a,b,c,d,w,h,wv,f],i)=>strand(a,b,c,d,w,{...o,sm,hem:f?d:-.5,f:f||0,h,i,wv,arch:Math.abs(c)<80,fade:Math.abs(c)>80})).concat(tips.map(([th,y,f],i)=>{const fr=Math.abs(th)<62;return strand(fr?th*.5+(th>0?4:-4):th*.98,fr?1.02:.9-(i%3)*.12,th+(i%2?2:-2),y-(fr?.05:.07)-(i%3)*.025,(fr?.13:.17)+(i%3)*.02,{...o,sm,hem:y,f,tp:o.taper,h:fr?.055:.065,i})}))}
-const spikeGeo=([a,y,o,w])=>{const q=((a+180)%360+360)%360-180,g=Math.sign(q)*(Math.abs(q)<90?4:-3);return sweep([hug(a,Math.min(1.2,y+.62),-.65,1,-.1),hug(a,y+.36,-.65,1,-.075),hug(a+g*.4,y+.12,-.65,1,-.03),hug(a+g,y-.1,-.65,1,o*.3),hug(a+g*1.6,y-.27,-.65,1,o*.86)].map(v=>v.toArray()),[w*.7,w*1.05,w*1.05,w*.62,.004],{n:12,seg:8,flat:.5,ref:[Math.sin(a*R),0,Math.cos(a*R)]})};
+const spikeGeo=([a,y,o,w])=>{const q=((a+180)%360+360)%360-180,g=Math.sign(q)*(Math.abs(q)<90?4:-3);return sweep([hug(a,Math.min(1.2,y+.62),-.65,1,-.1),hug(a,y+.36,-.65,1,-.075),hug(a+g*.4,y+.12,-.65,1,-.03),hug(a+g,y-.1,-.65,1,o*.16),hug(a+g*1.6,y-.27,-.65,1,o*.5)].map(v=>v.toArray()),[w*.7,w*1.05,w*1.05,w*.62,.004],{n:12,seg:8,flat:.5,ref:[Math.sin(a*R),0,Math.cos(a*R)]})};
 /* 옆과 뒤로 살짝 삐친 끝 */
 const flicks=lv=>[[84,.1,.2,.1],[-86,.24,.22,.1],[98,-.36,.17,.085],[-100,-.3,.19,.09],[90,.52,.17,.08],[-93,-.06,.16,.08],[140,-.42,.15,.08],[-150,-.36,.15,.08]].slice(0,lv>1?8:4).map(([a,y,o,w])=>sweep([hug(a*.97,y+.42,-.65,1,-.07),hug(a,y+.2,-.65,1,-.02),hug(a,y+.05,-.65,1,.06),hug(a*1.02,y-.02,-.65,1,o*.6)].map(v=>v.toArray()),[w*.7,w,w*.75,.004],{n:9,seg:8,flat:.5,ref:[Math.sin(a*R),0,Math.cos(a*R)]}));
 
@@ -302,12 +302,12 @@ const earDown=(pts,w,d,x)=>(c,ho)=>mir(q=>softEar(pts.map(p=>p.length>3?hug(q*p[
 const EARS=['cat','dog','fox','bear','rabbit','lop'];
 const tri=(t,p)=>Math.pow(Math.max(0,1-t),p)*rnd(t,.86);
 const DECO={
-cat:['고양이 귀','#4a4048',earUp([.74,1.0,.04],[.98,1.68,.02],t=>.56*tri(t,.62)+.02*rnd(t,.9),t=>.25*rnd(t,.2),{inn:'#ee93a8',m0:.2})],
-dog:['강아지 귀','#a5683f',earDown([[.45,.8,.1],[.68,1.13,.14],[.97,1.09,.19],[1.21,.84,.24],[78,.46,.2,1],[80,-.02,.18,1]],t=>lerp(.25,.42,ss(.1,.72,t))*rnd(t,.66),t=>lerp(.13,.14,t)*rnd(t,.7),{tw:.62})],
-fox:['여우 귀','#d9763a',earUp([.76,.98,.04],[1.1,1.94,.0],t=>.58*tri(t,.72)+.02*rnd(t,.9),t=>.26*rnd(t,.2),{inn:'#f0d8bc',m0:.18})],
-bear:['곰 귀','#8d6146',earUp([.86,.97,.02],[1.1,1.51,.0],t=>.42*lerp(.86,1,ss(.1,.5,t))*rnd(t,.42),t=>.24*rnd(t,.45),{inn:'#dcab8c',m0:.3})],
+cat:['고양이 귀','#4a4048',earUp([.68,1.0,.04],[.98,1.68,.02],t=>.56*tri(t,.62)+.02*rnd(t,.9),t=>.25*rnd(t,.2),{inn:'#ee93a8',m0:.2})],
+dog:['강아지 귀','#a5683f',earDown([[.45,.8,.1],[.64,1.13,.14],[.9,1.08,.19],[1.1,.84,.24],[78,.46,.2,1],[80,-.02,.18,1]],t=>lerp(.25,.42,ss(.1,.72,t))*rnd(t,.66),t=>lerp(.13,.14,t)*rnd(t,.7),{tw:.62})],
+fox:['여우 귀','#d9763a',earUp([.7,.98,.04],[1.1,1.94,.0],t=>.58*tri(t,.72)+.02*rnd(t,.9),t=>.26*rnd(t,.2),{inn:'#f0d8bc',m0:.18})],
+bear:['곰 귀','#8d6146',earUp([.79,.97,.02],[1.1,1.51,.0],t=>.42*lerp(.86,1,ss(.1,.5,t))*rnd(t,.42),t=>.24*rnd(t,.45),{inn:'#dcab8c',m0:.3})],
 rabbit:['토끼 귀','#fff4f2',earUp([.48,1.11,.0],[.76,2.3,-.06],t=>lerp(.23,.33,ss(.15,.65,t))*rnd(t,.62),t=>.2*rnd(t,.6),{inn:'#ee93a8',m0:.2})],
-lop:['처진 토끼 귀','#f2dcc6',earDown([[.38,.84,.1],[.6,1.19,.14],[.88,1.17,.2],[1.14,.95,.28],[73,.5,.23,1],[73,-.05,.22,1],[70,-.52,.24,1]],t=>lerp(.2,.4,ss(.1,.78,t))*rnd(t,.74),t=>lerp(.14,.15,t)*rnd(t,.76),{tw:.95,cup:.55,inn:'#ee93a8',m0:.22})],
+lop:['처진 토끼 귀','#f2dcc6',earDown([[.38,.84,.1],[.56,1.19,.14],[.82,1.16,.2],[1.05,.95,.28],[73,.5,.23,1],[73,-.05,.22,1],[70,-.52,.24,1]],t=>lerp(.2,.4,ss(.1,.78,t))*rnd(t,.74),t=>lerp(.14,.15,t)*rnd(t,.76),{tw:.95,cup:.55,inn:'#ee93a8',m0:.22})],
 horn:['뿔','#7a2638',c=>mir(q=>mesh(sweep([[q*.5,.84,.2],[q*.72,1.18,.24],[q*.62,1.5,.24]],[.14,.1,.005]),c,{spec:.3}))],
 ram:['양 뿔','#cbb494',c=>mir(q=>mesh(sweep([[q*.75,.7,.1],[q*1.2,.72,.05],[q*1.42,.3,.1],[q*1.2,.02,.25],[q*1.02,.28,.34]],[.18,.17,.14,.09,.01],{n:12}),c))],
 antler:['사슴뿔','#8a5a3c',c=>mir(q=>grp(mesh(sweep([[q*.4,.9,0],[q*.62,1.3,0],[q*.58,1.75,.02]],[.07,.06,.02],{seg:5}),c),mesh(sweep([[q*.58,1.22,0],[q*.86,1.38,.02],[q*.95,1.64,.02]],[.055,.045,.015],{seg:5}),c)))],
@@ -390,6 +390,30 @@ function curlHair(C,front,md){
   const l=m*(C.A*(.12+.88*g)*(1+.3*S(th,4,.9))*(L-.4+.22*(L2-.6)*g)+C.A*.32*wv(th+9,Y,ey)*g+C.fl*ss(.72,1,t)*(1+.6*S(th,6,1))+.02)*Math.sqrt(1-ss(.95,1,t)*.6)-ov*.03;
   const q=hug(th,Y,sm(th),rOf(Y,ey,0,.04),l);q.y+=ov*.018*m;r.push(q);kk.push(lerp(1,lerp(.88,1.03,ss(.32,.9,L)),m*(.15+.85*g))*(ov?.86:1))}rs.push(r);K.push(kk)}
  return loft(rs,{flip:1,c1:0,k:(t,i,q)=>hairK(q)*(K[Math.round(t*(nv+3))][i]??1),m:(t,i)=>{const th=180-i/nu*360;return md==1?ss(.5,.95,t):md==2?(th>-6?1:0):md==4?(Math.abs(th+24)<7||Math.abs(th-52)<6||Math.abs(th+66)<5?ss(.1,.3,t):0):0}})}
+
+/* 묶은 머리: 두피에서 바로 나와 머리 옆을 따라 흐르는 다발. 점 = [각도, 높이, 표면에서 뜬 정도, 반지름] */
+const tailGeo=(P,o={})=>{const cv=new T.CatmullRomCurve3(P.map(p=>p[0])),n=26,m=30,rs=[],ks=[],N=new T.Vector3,S=new T.Vector3,L=P.length-1;
+ for(let j=0;j<=n;j++){const t=j/n,c=cv.getPoint(t),tg=cv.getTangent(t),x=t*L,i=Math.min(L-1,x|0),u=x-i,w=lerp(P[i][1],P[i+1][1],u*u*(3-2*u)),row=[],kk=[];N.set(c.x,0,c.z+.03).normalize();N.addScaledVector(tg,-N.dot(tg)).normalize();S.crossVectors(tg,N);
+  for(let q=0;q<m;q++){const a=q/m*6.28319,g=Math.sqrt(.08+.92*Math.cos((a*5+t*1.6+(o.tw||0))/2)**2),h=w*(1+.13*(g-.7)*ss(.05,.3,t)),A=Math.cos(a)*h,B=Math.sin(a)*h*.74;row.push(V(c.x+S.x*A+N.x*B,c.y+S.y*A+N.y*B,c.z+S.z*A+N.z*B));kk.push(lerp(1,lerp(.86,1.03,ss(.3,.85,g)),ss(.03,.2,t)))}rs.push(row);ks.push(kk)}
+ return loft(rs,{k:(t,i,q)=>hairK(q)*(ks[Math.round(t*n)]?.[i]??1),m:t=>o.md==1?ss(.45,.95,t):o.m||0})};
+const TAIL={
+1:{c:1,p:[[180,.98,-.2,.12],[180,.92,.08,.17],[180,.62,.28,.29],[180,.1,.3,.33],[180,-.45,.26,.27],[176,-.95,.24,.13],[174,-1.2,.26,.006]]},
+2:{c:1,p:[[180,-.34,-.16,.1],[180,-.46,.06,.14],[180,-.72,.17,.2],[178,-1.0,.2,.17],[175,-1.3,.24,.006]]},
+3:{p:[[66,.92,-.2,.1],[72,.78,.05,.12],[80,.48,.12,.18],[84,.02,.13,.21],[84,-.45,.13,.19],[80,-.88,.14,.11],[77,-1.14,.18,.006]]},
+4:{p:[[86,-.2,-.16,.1],[84,-.36,.05,.13],[78,-.62,.14,.2],[72,-.92,.17,.17],[67,-1.24,.24,.006]]},
+9:{c:1,g:1,p:[[92,.7,-.2,.1],[94,.56,.05,.12],[95,.25,.13,.19],[93,-.2,.14,.21],[89,-.65,.14,.16],[84,-1.05,.18,.006]]},
+10:{c:1,g:1,p:[[84,-.26,-.16,.09],[80,-.42,.05,.12],[72,-.7,.14,.17],[66,-1.0,.18,.14],[62,-1.32,.24,.006]]}};
+/* 땋은 머리와 고리 머리도 얼굴 옆에 붙임 */
+const ropeAt=(P,q)=>new T.CatmullRomCurve3(P.map(([a,y,l])=>hug(q*a,y,-.65,1,l)));
+const ROPE={
+5:(add,tie)=>[1,-1].forEach(q=>{const cv=ropeAt([[86,-.3,-.04],[83,-.55,.09],[77,-.9,.12],[72,-1.22,.15]],q),n=9;for(let i=0;i<n;i++){const t=i/(n-.4),c=cv.getPoint(t),r=.16*(1-.35*t),o=(i%2?1:-1)*.05;add(blob(r,r*.82,r*.95,14,9),[c.x+o*.25*q,c.y,c.z+o])}
+  const e=cv.getPoint(.97),b=cv.getPoint(1);tie(blob(.085,.05,.085,12,6),[e.x,e.y,e.z]);add(blob(.075,.11,.075,12,8),[b.x,b.y-.07,b.z])}),
+8:(add,tie)=>[1,-1].forEach(q=>{const cv=new T.CatmullRomCurve3([[86,-.24,-.02],[74,-.24,.1],[63,-.46,.12],[66,-.76,.12],[80,-.9,.12],[94,-.74,.12],[95,-.45,.12],[86,-.27,.1]].map(([a,y,l])=>hug(q*a,y,-.65,1,l)));
+  add(tubeAlong(cv.getPoints(30),t=>ring(lerp(.085,.12,Math.sin(Math.PI*t)),14),c=>V(c.x,0,c.z),{n:40}),[0,0,0]);const c=cv.getPoint(.02);tie(blob(.1,.075,.11,12,7),[c.x+q*.06,c.y+.02,c.z])})};
+/* 다발 하나 = 몸통 + 끝에서 갈라지는 가는 다발 둘 + 머리끈 */
+const tail=(k,add,tie,md)=>{const D=TAIL[k];(D.c?[D.g||1]:[1,-1]).forEach(q=>{const at=(da,dy,sc,dl=0)=>D.p.map(([a,y,l,r],i)=>{const t=i/(D.p.length-1),e=ss(.35,1,t);return[hug(q*a+da*e,y+dy*e,-.65,1,l+dl*e),r*(i?lerp(1,sc,ss(.1,.6,t)):1)]});
+  const M={md,m:md==2&&q>0?1:0};add(tailGeo(at(0,0,1),M));add(tailGeo(at(-7,.2,.62,.02),{...M,tw:2}));add(tailGeo(at(7,.13,.62,.0),{...M,tw:4}));
+  const P=at(0,0,1),c=P[1][0],tg=new T.CatmullRomCurve3(P.map(p=>p[0])).getTangent(1/(P.length-1)),g=mesh(new T.TorusGeometry(D.p[1][3]*.98,.055,8,18),'#000');g.position.copy(c);g.quaternion.setFromUnitVectors(V(0,0,1),tg);g.scale.set(1,1,1.1);tie(g)})};
 
 /* 앞, 뒤, 묶음을 한 번에 고르는 머리 세트 */
 const HSET=[

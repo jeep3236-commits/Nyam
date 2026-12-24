@@ -5,7 +5,7 @@ CC=['#ffffff','#f4e6d2','#ffd75e','#f28c3c','#e0483e','#ff9ab4','#b05c86','#8c6c
 EC=['#5a3a2c','#a8602c','#e0a02c','#c93a3a','#e0628a','#9a6cf5','#4a7fc1','#45b8d8','#3fa286','#7a8f3a','#7f8590','#2b2430'],
 SC=['#fff0e4','#ffe3c8','#fbd3b0','#eab98e','#cf9468','#a26a48','#744832','#e6dcf5','#cfe8d6'],
 BC=['#a9e0f7','#ffc9d8','#ffe58a','#8fdcc0','#c9b8f0','#f4a98a','#7fa8dc','#ffffff','#e6e1da','#5b5470'];
-const D={name:'',ex:0,tail:0,mo:0,brow:0,bl:1,mark:{},front:0,back:2,tie:0,aho:0,hmode:0,shine:0,str:1,bald:0,arm:0,top:0,pat:0,bot:1,shoe:0,sock:1,deco:{},hold:0,emo:0,bg:0,line:1,look:0,dot:0,light:0,shadow:0,tilt:0,size:0,vol:0,
+const D={name:'',ex:0,tail:0,mo:0,brow:0,bl:1,mark:{},front:0,back:2,tie:0,aho:0,hmode:0,shine:0,str:1,bald:0,arm:0,top:0,pat:0,bot:1,shoe:0,sock:1,deco:{},hold:0,emo:0,bg:0,line:1,look:0,dot:0,light:0,shadow:0,tilt:0,size:0,
  cSkin:'#fff0e4',cEye:'#f2a531',cEye2:'#f2a531',cBrow:'#4a4145',cMouth:'#ef8088',cBlush:'#ff9c86',cHair:'#5b4a48',cHair2:'#f2a8bd',cTie:'#e23b52',cTop:'#fbf6ec',cTop2:'#5b8fd0',cBot:'#66749f',cShoe:'#46404f',cSock:'#ffffff',cBg:'#e6dcff'};
 const PRE=[
 {n:'기본',s:{front:0,back:0,cHair:'#5b4a48',top:0,cTop:'#bfe0f5',cTop2:'#ffffff',bot:1,cBot:'#66749f'}},
