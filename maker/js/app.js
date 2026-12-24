@@ -24,7 +24,7 @@ const TABS=[
 ['act','표정·포즈',[G('ex','표정',EXPR,'head'),G('arm','포즈',POSE,'full'),{n:'고개·크기',rng:[['tilt','고개 기울기'],['size','캐릭터 크기']]},G('emo','감정 표시',EMO,'head')]],
 ['duo','둘이',[{duo:'who',n:'친구'},{duo:'pose',n:'둘이 포즈'},{n:'간격',rng:[['gap','사이 간격']]}]],
 ['hair','머리',[{sets:HSET,n:'세트',cols:[['cHair','머리 색',HC]]},G('front','앞머리',FRONT,'head',[['cHair','머리 색',HC]]),G('back','뒷머리',BACK,'wide',[['cHair','머리 색',HC]]),G('tie','묶음 머리',TIE,'wide',[['cTie','머리끈 색',CC]]),G('aho','더듬이',AHO,'head'),{n:'볼륨',rng:[['vol','옆 볼륨']]},G('str','가닥',[{n:'매끈하게'},{n:'살짝'},{n:'풍성하게'}],'wide'),G('hmode','염색',HMODE,'wide',[['cHair2','염색 색',HC]]),G('shine','윤기',[{n:'보송하게'},{n:'반짝이게'}],'head'),G('bald','있음·없음',[{n:'머리 있음'},{n:'머리 없음'}],'head')]],
-['deco','장식',[dk('크리스마스',XMAS,'full'),dk('귀와 뿔',['cat','fox','bear','rabbit','lop','horn','ram','antler'],'head'),dk('모자',HAT,'head',{one:1}),dk('리본·핀·꽃',['bigbow','sidebow','backbow','pin','clip','star','flower','wreath','sprout','halo','phones','maidband','goggles'],'head')]],
+['deco','장식',[dk('크리스마스',XMAS,'full'),dk('귀와 뿔',['cat','dog','fox','bear','rabbit','lop','horn','ram','antler'],'head'),dk('모자',HAT,'head',{one:1}),dk('리본·핀·꽃',['bigbow','sidebow','backbow','pin','clip','star','flower','wreath','sprout','halo','phones','maidband','goggles'],'head')]],
 ['top','옷',[G('top','상의',TOP,'body',[['cTop','상의 색',CC],['cTop2','포인트 색',CC]]),G('pat','무늬',PAT,'body',[['cTop2','무늬 색',CC]]),G('bot','하의',BOT,'body',[['cBot','하의 색',CC]]),G('shoe','신발',SHOE,'body',[['cShoe','신발 색',CC]]),G('sock','양말',SOCK,'body',[['cSock','양말 색',CC]])]],
 ['prop','소품',[dk('얼굴 소품',['round','square','shades','patch','mask','candy'],'face'),dk('목',['scarf','nbow','bell','muff'],'body'),dk('등과 꼬리',['angel','devil','cape','tcat','tfox','tdev','bag'],'full',{turn:2.6}),G('hold','손에 든 것',HOLD,'full')]],
 ['bg','배경',[G('bg','배경',BG,'bg',[['cBg','배경 색',BC]]),{n:'조명',rng:[['light','빛 방향']],also:G('shadow','그림자',[{n:'그림자 켜기'},{n:'그림자 끄기'}],'full')},G('line','외곽선',[{n:'없음'},{n:'얇은 선'},{n:'흰 스티커'}],'head'),G('look','면 느낌',[{n:'부드럽게'},{n:'각지게'}],'head'),G('dot','도트 느낌',[{n:'선명하게'},{n:'살짝'},{n:'많이'}],'head')]]];
@@ -52,7 +52,7 @@ function render(keep){const pn=$('panel'),y=pn.scrollTop,gs=groups();sub=Math.mi
  if(g.list)list(g);if(g.also)list(g.also);
  if(g.multi){const B=g.multi,ids=g.ids||Object.keys(g.src),o=grid(),off=(t,id)=>{if(HAT.includes(id))HAT.forEach(h=>delete t[B][h])};
   ids.forEach(id=>{const def=g.src?1:NM(id)[1];o.append(card(g.src?g.src[id]:NM(id)[0],()=>s[B][id],()=>{const t=structuredClone(s),c=t[B][id]||def;off(t,id);t[B][id]=c;return t},g.view,()=>{edit(()=>{if(s[B][id])delete s[B][id];else{off(s,id);s[B][id]=def}});if(!g.src)render(1)},{turn:g.turn}))});
-  if(!g.src)ids.filter(id=>s.deco[id]).forEach(id=>pn.append(colors(()=>s.deco[id]||'#ffffff',(c,q)=>edit(()=>{s.deco[id]=c},q),NM(id)[0]+' 색',CC,id)))}
+  if(!g.src)ids.filter(id=>s.deco[id]&&!EARS.includes(id)).forEach(id=>pn.append(colors(()=>s.deco[id]||'#ffffff',(c,q)=>edit(()=>{s.deco[id]=c},q),NM(id)[0]+' 색',CC,id)))}
  (g.cols||[]).forEach(([k,n,p])=>pn.append(colors(()=>s[k],(c,q)=>edit(()=>{if(k=='cHair2'&&!s.hmode)s.hmode=1;s[k]=c;if(k=='cEye'&&same)s.cEye2=c;if(k=='cEye2'&&same)s.cEye=c},q),n,p,k)));
  if(g.cols==EY){const b=el('button',{type:'button',className:'wide',textContent:'양쪽 눈 색 같이 바꾸기',onclick:()=>{same=!same;pressed(b);if(same)edit(()=>{s.cEye2=s.cEye})}});b._on=()=>same;pressed(b);pn.append(b)}
  pn.scrollTop=keep?y:0}
@@ -110,7 +110,7 @@ const pick=a=>a[Math.random()*a.length|0],ri=n=>Math.random()*n|0,ch=p=>Math.ran
 $('rand').onclick=()=>{edit(()=>{if(tab=='duo'&&duo()){w.dp=ri(DUO.length)}const o=mk({name:s.name,bg:s.bg,cBg:s.cBg,line:s.line,look:s.look,dot:s.dot,light:s.light,shadow:s.shadow});for(const k of['mo','front','back','top','bot','sock'])o[k]=ri(LEN[k].length);
  o.shoe=ri(6);if(o.bot==8)o.bot=0;o.tail=Math.round((Math.random()*2-1)*10)/10;if(ch(.3))o.brow=1+ri(4);if(ch(.4)){o.ex=1+ri(EXPR.length-1);Object.assign(o,EXPR[o.ex].set)}o.arm=ri(POSE.length);o.bl=pick([1,1,2,3]);if(ch(.3))o.tie=1+ri(TIE.length-1);if(ch(.35))o.aho=1+ri(AHO.length-1);if(ch(.4)){o.hmode=1+ri(4);o.cHair2=pick(HC)}if(ch(.25))o.pat=1+ri(PAT.length-1);
  o.cHair=pick(HC);o.cBrow=shade(o.cHair,-.4);o.cSkin=pick(SC.slice(0,7));o.cEye=o.cEye2=pick(EC);if(ch(.12))o.cEye2=pick(EC);o.cTop=pick(CC);do o.cTop2=pick(CC);while(o.cTop2==o.cTop);o.cBot=pick(CC);o.cShoe=pick(CC);o.cTie=pick(CC);
- const put=(ids,c)=>{const h=pick(ids);o.deco[h]=c||NM(h)[1]},D3=TABS.find(t=>t[0]=='deco')[2];if(ch(.25))put(HAT);else if(ch(.4))put(['cat','fox','bear','rabbit','lop','horn','ram'],ch(.5)?o.cHair:0);else if(ch(.6))put(D3.find(g=>g.n=='리본·핀·꽃').ids);
+ const put=(ids,c)=>{const h=pick(ids);o.deco[h]=c||NM(h)[1]},D3=TABS.find(t=>t[0]=='deco')[2];if(ch(.25))put(HAT);else if(ch(.4))put([...EARS,'horn','ram'],ch(.5)?o.cHair:0);else if(ch(.6))put(D3.find(g=>g.n=='리본·핀·꽃').ids);
  if(ch(.2))put(['round','square','patch']);if(ch(.3))put(['scarf','nbow','bell','muff']);if(ch(.25))put(['angel','devil','cape','tcat','tfox','tdev','bag']);if(ch(.3))o.hold=1+ri(HOLD.length-1);if(ch(.3))o.emo=1+ri(EMO.length-1);s=o});base=null;render(1)};
 
 /* ── 저장: PNG, 투명 PNG, JSON ── */

@@ -270,12 +270,25 @@ const flower=(c,s=1)=>{const g=grp();for(let i=0;i<5;i++){const a=i/5*6.283;g.ad
 const dome=(c,o={})=>mesh(shellO(o.h||sym([[0,.42],[30,.42],[60,.4],[90,.36],[120,.32],[150,.3],[180,.3]]),{rx:1.2,rz:1.14,top:o.top||1.18,N:5}),c,o.m);
 const band=(c,y=.42,h=.16,r=1.2)=>mesh(tube([[y+h/2,r*.97,r*.93],[y+h*.3,r*1.02,r*.97],[y-h*.3,r*1.04,r*.99],[y-h/2,r*1.01,r*.96]],16,{top:0,bot:0}),c);
 const HAT=['beret','officer','beanie','santa','nurse','crown','hood','witch','straw','egg'];
+/* 동물 귀: 뿌리를 머리카락 속에 묻고 도톰하게 부풀린 뒤 앞쪽을 오목하게 파서 안쪽 색을 번지게 함.
+   P 중심선, W(t) 반폭, D(t) 두께, F 귀 앞면 방향, cup 파임, 색은 항상 머리색 */
+const softEar=(P,W,D,F,o)=>{const cv=new T.CatmullRomCurve3(P),n=24,m=28,rs=[],ts=[],F0=t=>V(F.x*ss(.22,.62,t),F.y,F.z),N=new T.Vector3,S=new T.Vector3;
+ for(let j=0;j<=n;j++){const t=1-(1-j/n)**1.6,c=cv.getPointAt(t),tg=cv.getTangentAt(t);ts.push(t);
+  if(o.side){const f=F0(t);S.copy(f).addScaledVector(tg,-f.dot(tg)).normalize();N.crossVectors(S,tg)}else{N.copy(F).addScaledVector(tg,-F.dot(tg)).normalize();S.crossVectors(tg,N)}const w=W(t),d=D(t);
+  rs.push(Array.from({length:m},(_,i)=>{const a=i/m*6.28319,x=Math.cos(a),y=Math.sin(a),h=y>0?y*(1-(o.cup||0)*1.5*Math.exp(-((x/.6)**2))):y;return V(c.x+S.x*x*w+N.x*h*d,c.y+S.y*x*w+N.y*h*d,c.z+S.z*x*w+N.z*h*d)}))}
+ const g=loft(rs,{k:(t,i,q)=>hairK(q)*.96,m:(t,i)=>{if(!o.cup)return 0;const a=i/m*6.28319,u=ts[Math.round(t*n)];return Math.sin(a)>0?ss(.74,.52,Math.abs(Math.cos(a)))*ss(o.m0??.1,(o.m0??.1)+.2,u)*ss(.96,.82,u):0}});return mesh(g,o.c,{...o.ho,c2:o.inn||o.c})};
+const rnd=(t,e=.5)=>Math.sqrt(Math.max(.0004,1-clamp((t-e)/(1-e),0,1)**2));
+const earUp=(b,tip,w,d,x)=>(c,ho)=>mir(q=>softEar([V(q*(b[0]-.26),b[1]-.3,b[2]),V(q*(b[0]-.03),b[1],b[2]),V(q*lerp(b[0],tip[0],.55),lerp(b[1],tip[1],.55),lerp(b[2],tip[2],.4)),V(q*tip[0],tip[1],tip[2])],t=>w(t)*lerp(.3,1,ss(.0,.3,t)),d,V(q*.28,.05,1),{c:c(q),ho,cup:.62,...x}));
+const earDown=(pts,w,d,x)=>(c,ho)=>mir(q=>softEar(pts.map(p=>p.length>3?hug(q*p[0],p[1],-.65,1,p[2]):V(q*p[0],p[1],p[2])),w,d,V(-x.tw,0,q*.8),{c:c(q),ho,side:1,...x}));
+const EARS=['cat','dog','fox','bear','rabbit','lop'];
+const tri=(t,p)=>Math.pow(Math.max(0,1-t),p)*rnd(t,.86);
 const DECO={
-cat:['고양이 귀','#4a4048',c=>ear([[-.3,0],[.3,0],[.06,.52]],c,.62,.78,.05,.35)],
-fox:['여우 귀','#d9763a',c=>ear([[-.28,0],[.28,0],[.05,.72]],c,.62,.74,.05,.42,'#fff1df')],
-bear:['곰 귀','#8d6146',c=>ear(ngon(8,.28,.28,.5).map(([x,y])=>[x,y+.16]),c,.72,.75,.05,.55,'#e9c3a0')],
-rabbit:['토끼 귀','#fff4f2',c=>ear([[-.15,0],[.15,0],[.22,.55],[.14,1],[-.02,1.1],[-.18,.95],[-.23,.5]],c,.38,.9,-.02,.16)],
-lop:['처진 귀','#f2dcc6',c=>mir(q=>mesh(sweep([[q*.6,.86,0],[q*1.05,.92,.05],[q*1.32,.4,.1],[q*1.3,-.2,.14]],[.1,.2,.25,.1],{flat:.4,ref:[0,0,1]}),c))],
+cat:['고양이 귀','#4a4048',earUp([.84,.98,.04],[1.12,1.66,.02],t=>.56*tri(t,.62)+.02*rnd(t,.9),t=>.25*rnd(t,.2),{inn:'#ee93a8',m0:.2})],
+dog:['강아지 귀','#a5683f',earDown([[.5,.8,.1],[.78,1.12,.14],[1.12,1.09,.19],[1.4,.84,.24],[78,.46,.2,1],[80,-.02,.18,1]],t=>lerp(.25,.42,ss(.1,.72,t))*rnd(t,.66),t=>lerp(.13,.14,t)*rnd(t,.7),{tw:.62})],
+fox:['여우 귀','#d9763a',earUp([.86,.96,.04],[1.24,1.92,.0],t=>.58*tri(t,.72)+.02*rnd(t,.9),t=>.26*rnd(t,.2),{inn:'#f0d8bc',m0:.18})],
+bear:['곰 귀','#8d6146',earUp([.98,.96,.02],[1.24,1.5,.0],t=>.42*lerp(.86,1,ss(.1,.5,t))*rnd(t,.42),t=>.24*rnd(t,.45),{inn:'#dcab8c',m0:.3})],
+rabbit:['토끼 귀','#fff4f2',earUp([.52,1.1,.0],[.76,2.3,-.06],t=>lerp(.23,.33,ss(.15,.65,t))*rnd(t,.62),t=>.2*rnd(t,.6),{inn:'#ee93a8',m0:.2})],
+lop:['처진 토끼 귀','#f2dcc6',earDown([[.42,.84,.1],[.68,1.18,.14],[1.02,1.16,.2],[1.32,.95,.28],[73,.5,.23,1],[73,-.05,.22,1],[70,-.52,.24,1]],t=>lerp(.2,.4,ss(.1,.78,t))*rnd(t,.74),t=>lerp(.14,.15,t)*rnd(t,.76),{tw:.95,cup:.55,inn:'#ee93a8',m0:.22})],
 horn:['뿔','#7a2638',c=>mir(q=>mesh(sweep([[q*.5,.84,.2],[q*.72,1.18,.24],[q*.62,1.5,.24]],[.14,.1,.005]),c,{spec:.3}))],
 ram:['양 뿔','#cbb494',c=>mir(q=>mesh(sweep([[q*.75,.7,.1],[q*1.2,.72,.05],[q*1.42,.3,.1],[q*1.2,.02,.25],[q*1.02,.28,.34]],[.18,.17,.14,.09,.01],{n:12}),c))],
 antler:['사슴뿔','#8a5a3c',c=>mir(q=>grp(mesh(sweep([[q*.4,.9,0],[q*.62,1.3,0],[q*.58,1.75,.02]],[.07,.06,.02],{seg:5}),c),mesh(sweep([[q*.58,1.22,0],[q*.86,1.38,.02],[q*.95,1.64,.02]],[.055,.045,.015],{seg:5}),c)))],
