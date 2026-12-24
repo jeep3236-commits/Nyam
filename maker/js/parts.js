@@ -135,9 +135,9 @@ let VOL=0,HR=null;const headR=(Y,a)=>{if(!HR){HR=[];const nv=70,nu=120;for(let j
 let PART=null,QUIFF=0;/* QUIFF = 앞을 띄워 넘긴 높이 */
 const quiff=(th,Y)=>QUIFF?QUIFF*Math.exp(-((th/50)**4))*ss(.5,.86,Y)*ss(1.36,1.0,Y):0;
 const puff=(th,Y)=>PART==null||Math.abs(th)>80?0:.075*(Math.exp(-(((th-PART-15)/15)**2))+Math.exp(-(((th-PART+15)/15)**2)))*ss(-.05,.5,Y)*ss(1.28,1.0,Y);
-const hug=(th,Y,hem,r,lift=0)=>{const qf=quiff(th,Y);lift+=puff(th,Y)-qf*.3;const p=hairAt(th,Y,1),a=Math.atan2(p.x,p.z-0),q=Math.hypot(p.x,p.z),F=1-ss(52*R,88*R,Math.abs(a)),k=angOf(Y)/angOf(hem),w=Math.max(ss(.62,.97,k)*lerp(.75,1,F),ss(.1,-.42,Y)*F),
+const hug=(th,Y,hem,r,lift=0)=>{const qf=quiff(th,Y);lift+=puff(th,Y);const p=hairAt(th,Y,1),a=Math.atan2(p.x,p.z-0),q=Math.hypot(p.x,p.z),F=1-ss(52*R,88*R,Math.abs(a)),k=angOf(Y)/angOf(hem),w=Math.max(ss(.62,.97,k)*lerp(.75,1,F),ss(.1,-.42,Y)*F),
  /* 앞은 피부에 밀착, 옆과 뒤는 귀를 덮으며 둥글게 */
- out0=(lerp(q,Math.min(q,headR(Y,a)+lerp(.07,.03,F)),w)*r+lift)/q;let out=out0;{const mn=(headR(Y,a)+.045)*(1-F)*(Y>-.8&&Y<.3?1:0),q1=q*out;if(q1<mn&&r>.9&&lift>-.05)out=mn/q}p.x*=out;p.z*=out;if(QUIFF)p.y+=QUIFF*.1*Math.exp(-((p.x/1.12)**4))*ss(-.75,.45,p.z)*ss(.5,.95,Y);return p};
+ out0=(lerp(q,Math.min(q,headR(Y,a)+lerp(.07,.03,F)),w)*r+lift)/q;let out=out0;/* 포마드: 정수리에서 이마선까지 꺾임 없는 둥근 곡선 */if(QUIFF&&Y>.2){const y0=.5,e=(headR(y0,a)+.035)*Math.sqrt(Math.max(0,1-(Math.max(0,Y-y0)/(HS.cy+HS.y-y0))**2)),w2=Math.exp(-((th/66)**6))*ss(.2,.62,Y);out=lerp(out,(e+lift)/q,w2)}{const mn=(headR(Y,a)+.045)*(1-F)*(Y>-.8?1:0)*ss(.7,.0,Y),q1=q*out;if(q1<mn&&r>.9&&lift>-.05)out=mn/q}p.x*=out;p.z*=out;return p};
 const angOf=y=>y>HS.cy?Math.acos(clamp((y-HS.cy)/HS.y,0,1)):Math.PI/2+(HS.cy-y)/HS.y;
 const rOf=(Y,hem,f,tp)=>1-ss(-.7,-1.3,Y)*(tp??.08)+f*1.05*clamp(angOf(Y)/angOf(hem),0,1.1)**3;
 /* 명암은 높이로만 정해서 덩어리와 가닥의 색이 이어짐 */
