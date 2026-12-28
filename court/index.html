@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관계 심의위원회</title>
+<meta name="claude:search" content="관계 심의위원회 OOC 답변을 붙여넣으면 NPC와 PC를 로우폴리 3D 캐릭터로 자동으로 꾸미고, 법정에서 답변에 적힌 행동과 대사대로 움직이는 장면을 재생하는 시뮬레이션. OOC 복사, 예시 재생, 캐릭터 꾸미기, 재생바가 있다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="css/court.css?v=1">
+</head>
+<body class="intro">
+<canvas id="gl" aria-label="법정 장면"></canvas>
+<p id="load" role="status">법정을 준비하는 중이에요</p>
+
+<header id="top" hidden><div id="plate"><b id="secn"></b><span id="case"></span></div><button id="bsave" type="button">저장</button><button id="bdress" type="button">꾸미기</button><button id="bnew" type="button">새 사건</button></header>
+<div id="fx" aria-hidden="true"></div>
+<div id="card" aria-hidden="true"><small></small><strong></strong></div>
+<div id="stamp" aria-hidden="true"></div>
+
+<section id="talk" hidden>
+<button id="line" type="button" aria-label="다음 장면으로"><img id="mug" alt=""><span id="body"><b id="who"></b><i id="act"></i><span id="say"></span></span></button>
+<div id="track"><div id="segs"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="재생 위치"></div>
+<div id="ctl"><button id="snd" type="button" aria-label="소리"></button><button id="bgm" type="button" aria-label="배경음악" aria-pressed="true"></button><button id="prev" type="button" aria-label="이전 장면"></button><button id="play" type="button" aria-label="재생"></button><button id="next" type="button" aria-label="다음 장면"></button><button id="spd" type="button" aria-label="재생 속도">1.5×</button></div>
+</section>
+
+<main id="intro" hidden>
+<h1>관계 심의위원회</h1>
+<p class="sub">OOC 답변을 붙여넣으면 두 사람이 법정에 서요.</p>
+<section class="step"><h2>OOC를 복사해서 채팅에 붙여넣기</h2><textarea id="ooc" readonly rows="5" aria-label="OOC 전문"></textarea><button id="copy" type="button" class="pri">OOC 복사</button></section>
+<section class="step"><h2>받은 답변을 여기에 붙여넣기</h2><textarea id="in" rows="6" aria-label="답변 붙여넣기" placeholder="[LOOK]부터 [SENTENCE]까지 통째로 붙여넣어 주세요"></textarea><p id="msg" role="status"></p><div class="row"><button id="go" type="button" class="pri">개정하기</button><button id="demo" type="button">예시로 보기</button></div><button id="back" type="button" hidden>보던 사건으로 돌아가기</button></section>
+<section class="step" id="saves" hidden><h2>보관한 사건</h2><ul id="slist"></ul></section>
+</main>
+
+<section id="dress" hidden aria-label="캐릭터 꾸미기">
+<div class="tabs"><button id="tn" type="button"></button><button id="tp" type="button"></button><button id="dx" type="button" class="pri">완료</button></div>
+<div id="opts"></div>
+</section>
+
+<div id="end" hidden><p>폐정했습니다</p><button id="again" type="button" class="pri">다시 보기</button><button id="esave" type="button">저장</button><button id="enew" type="button">새 사건</button></div>
+<div id="recbar" hidden role="status"><span id="recp">녹화 중</span><button id="recx" type="button">그만두기</button></div>
+<dialog id="sdlg" aria-label="저장하기"><h2>저장하기</h2><div id="sprev" hidden></div><p id="smsg" role="status"></p><button id="sfile" type="button" class="pri" hidden>파일로 저장</button><button id="simg" type="button">지금 장면 이미지</button><button id="svid" type="button">영상</button><button id="skeep" type="button">이 기기에 사건 보관</button><button id="sx" type="button">닫기</button></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/engine.js?v=1"></script><script src="js/parts.js?v=1"></script><script src="js/xmas.js?v=1"></script><script src="js/character.js?v=1"></script><script src="js/rig.js?v=1"></script><script src="js/data.js?v=1"></script>
+<script src="js/ooc.js?v=1"></script><script src="js/parse.js?v=1"></script><script src="js/cast.js?v=1"></script><script src="js/act.js?v=1"></script><script src="js/stage.js?v=1"></script><script src="js/play.js?v=1"></script><script src="js/sound.js?v=1"></script><script src="js/save.js?v=1"></script><script src="js/app.js?v=1"></script>
+</body>
+</html>
