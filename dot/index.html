@@ -132,7 +132,7 @@ input[type=color]{width:60px;height:44px;border:2px solid var(--ink);background:
   <h2>그림자</h2><div class="wrap"><button id="shd">바닥 그림자</button></div></div>
  <div data-t="blush" hidden><h2>모양</h2><div class="wrap" id="blk"></div><div id="blm"><h2 style="margin-top:20px">볼터치 색</h2><div class="wrap" id="blc"></div><h2>위치와 크기</h2>
    <div class="row"><label for="bl-x">벌어짐</label><input type="range" id="bl-x" min="-14" max="14"><output id="bo-x"></output></div><div class="row"><label for="bl-y">높이</label><input type="range" id="bl-y" min="-14" max="12"><output id="bo-y"></output></div><div class="row"><label for="bl-s">크기</label><input type="range" id="bl-s" min="50" max="160" step="5"><output id="bo-s"></output></div><div class="row"><label for="bl-a">진하기</label><input type="range" id="bl-a" min="15" max="100" step="5"><output id="bo-a"></output></div></div></div>
- <div data-t="glass" hidden><h2>모양</h2><div id="glk" class="glk"></div><div id="glm"><div class="wrap" id="glside"><button data-gm="0">오른쪽 눈</button><button data-gm="1">왼쪽 눈</button><button data-gu="0">끈 머리 위로</button><button data-gu="1">끈 머리 밑으로</button></div><h2 style="margin-top:20px">위치와 크기</h2>
+ <div data-t="glass" hidden><h2>모양</h2><div id="glk" class="glk"></div><div id="glm"><div class="wrap" id="glside"><button data-gm="0">왼쪽 눈</button><button data-gm="1">오른쪽 눈</button><button data-gu="0">끈 머리 위로</button><button data-gu="1">끈 머리 밑으로</button></div><h2 style="margin-top:20px">위치와 크기</h2>
    <div class="row"><label for="gl-x">좌우</label><input type="range" id="gl-x" min="-20" max="20"><output id="go-x"></output></div><div class="row"><label for="gl-y">높이</label><input type="range" id="gl-y" min="-20" max="20"><output id="go-y"></output></div><div class="row"><label for="gl-s">크기</label><input type="range" id="gl-s" min="70" max="130" step="5"><output id="go-s"></output></div></div></div>
  <div data-t="stick" hidden>
   <div id="sel" hidden><div class="row"><label for="ss">크기</label><input type="range" id="ss" min="1" max="6" step=".5"><output id="so"></output></div>
@@ -334,11 +334,11 @@ const buf=document.createElement('canvas');
 // 소매 없이 어깨를 덮는 옷: 자르지 않고 팔 위에 덮는다
 const CAPE=new Set(['outer_58','outer_61','outer_65','outer_66','outer_67','outer_71']);
 // ---------- 안경·안대: 눈 위에 얹는다. 안대 끈은 앞머리 밑으로 넣고 얼굴 안에서만 보인다
-const GLN={gla_01:'선글라스',gla_02:'하금테 안경',gla_03:'동글 안경',gla_04:'검은 안대',gla_05:'흰 안대'},GLC={gla_01:[29.5,9.5],gla_02:[32.5,10.5],gla_03:[30.5,10.5],gla_04:[17.5,16.5],gla_05:[15.5,14.5]},GLE={gla_04:29,gla_05:27},GL0={k:'none',x:0,y:0,s:100,m:0,u:0};
-function glass(c,k,strap){const h={...GL0,...S.gl},p=PT[h.k],im=p&&partCv(p);if(!im||!skD)return;const e=GLE[h.k],[cx,cy]=GLC[h.k],u=(e?2.45:2.52)*h.s/100,s=e&&h.m?-1:1,X=119.5+(e?s*(41.5+(S.gap-17)*FS)+h.x:h.x),Y=127+(S.y-105)*FS+h.y;
+const GLN={gla_01:'선글라스',gla_02:'하금테 안경',gla_03:'동글 안경',gla_04:'검은 안대',gla_05:'흰 안대'},GLC={gla_01:[29.5,9.5],gla_02:[32.5,10.5],gla_03:[30.5,10.5],gla_04:[17.5,16.5],gla_05:[15.5,14.5]},GLE={gla_04:30,gla_05:28},GLD={gla_04:3,gla_05:3},GLU={gla_04:10,gla_05:9},GL0={k:'none',x:0,y:0,s:100,m:0,u:0};
+function glass(c,k,strap){const h={...GL0,...S.gl},p=PT[h.k],im=p&&partCv(p);if(!im||!skD)return;const e=GLE[h.k],[cx,cy]=GLC[h.k],u=(e?2.45:2.52)*h.s/100,s=e&&h.m?-1:1,X=119.5+(e?-s*(41.5+(S.gap-17)*FS)+h.x:h.x),Y=127+(S.y-105)*FS+h.y;
  if(strap&&!e)return;if(!glass.d||glass.d.id!=h.k){const q=nCv(p.w,p.h).getContext('2d');q.drawImage(im,0,0);glass.d={id:h.k,d:q.getImageData(0,0,p.w,p.h).data}}const d=glass.d.d;
  const bg=PT[S.wear.front],bb=bg&&geo(bg),bd=strap&&bg&&atlas&&atlas.getImageData(bg.ax,bg.ay,bg.w,bg.h).data,in_=(x,y)=>{const C=Math.floor((x-14)/2.625),R=Math.floor((y-BY)/RH);if(C>=0&&C<80&&R>=0&&R<JH&&skD[(R*80+C)*4+3]>128)return true;if(!bd||h.u)return false;const i=Math.floor((x-bb[0])/(bb[2]-bb[0])*bg.w),j=Math.floor((y-bb[1])/(bb[3]-bb[1])*bg.h);return i>=0&&j>=0&&i<bg.w&&j<bg.h&&bd[(j*bg.w+i)*4]>3};
- for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++){const n=(j*p.w+i)*4;if(!d[n+3]||e&&strap!=i>=e)continue;let a=X+s*(i-cx-.5)*u,b=X+s*(i-cx+.5)*u;if(a>b)[a,b]=[b,a];const y0=Y+(j-cy-.5)*u,y1=y0+u;
+ const T=strap?14:0,W9=strap?96:p.w;for(let j=-T;j<p.h;j++)for(let i=strap?e:0;i<W9;i++){let I=i,J=j;while(strap&&I>=p.w-3){I-=12;J+=GLD[h.k]}if(J<0||J>=p.h||strap&&J>GLU[h.k])continue;const n=(J*p.w+I)*4;if(!d[n+3]||e&&!strap&&i>=e)continue;let a=X+s*(i-cx-.5)*u,b=X+s*(i-cx+.5)*u;if(a>b)[a,b]=[b,a];const y0=Y+(j-cy-.5)*u,y1=y0+u;
   if(strap&&!in_((a+b)/2,(y0+y1)/2))continue;
   const A=Math.round(a*k),B=Math.round(y0*k);c.fillStyle=`rgba(${d[n]},${d[n+1]},${d[n+2]},${d[n+3]/255})`;c.fillRect(A,B,Math.round(b*k)-A,Math.round(y1*k)-B)}}
 const hasGl=()=>S.gl&&PT[S.gl.k];
