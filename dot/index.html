@@ -145,7 +145,7 @@ input[type=color]{width:60px;height:44px;border:2px solid var(--ink);background:
   <img id="gshot" alt="저장할 움직이는 그림" hidden class="shot"></div>
 </section>
 <nav id="dock" aria-label="메뉴"></nav></main>
-<script src="parts.js"></script>
+<script src="parts.js?v=2"></script>
 <script>{
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)];
 const CX=119,W=61;
@@ -246,8 +246,8 @@ function seam(p,col){const L=S.hp.filter(h=>h.z==1&&PT[h.k].c=='lock'),bk=PT[S.w
 const colOf=p=>S.wc[HAIRC.test(p.c)?'hair':p.c]||null;
 const HH={none:['없음'],wave:['물결'],ring:['천사링'],two:['두 줄'],drop:['방울'],slash:['사선'],spark:['반짝']},HH0={k:'wave',c:'#ffffff',x:-13,y:0,s:100,a:70},hhC=new Map();
 function shine(p,im){const h={...HH0,...S.hh};if(h.k=='none'||!HH[h.k]||!im||!atlas)return im;const key=[p.id,colOf(p),JSON.stringify(h),seamK].join();let o=hhC.get(key);if(o)return o;if(hhC.size>24)hhC.clear();
- const Z=2,W=p.w*Z,H=p.h*Z,d=atlas.getImageData(p.ax,p.ay,p.w,p.h).data,lum=tint(p,colOf(p)).map(q=>{const n=parseInt(q.slice(1),16);return((n>>16)+(n>>8&255)+(n&255))/3}),lo=lum[p.m]*.52;o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,W,H);
- const ok=(x,y)=>{const X=x>>1,Y=y>>1;if(X<0||Y<0||X>=p.w||Y>=p.h)return 0;const v=Math.round(d[(Y*p.w+X)*4]/8);return v&&lum[v-1]>lo},on=new Set(),P=(x,y)=>{x=Math.round(x);y=Math.round(y);if(ok(x,y))on.add(y*W+x)},z=h.s/100,ox=W*h.x/100,cx=W/2+ox,hw=W*.24*z,cy=H*.3+h.y,arc=x=>((x+ox)/(W*.5))**2*H*.2;
+ const Z=p.G<11?1:2,W=p.w*Z,H=p.h*Z,d=atlas.getImageData(p.ax,p.ay,p.w,p.h).data,lum=tint(p,colOf(p)).map(q=>{const n=parseInt(q.slice(1),16);return((n>>16)+(n>>8&255)+(n&255))/3}),lo=lum[p.m]*(p.G<11?.8:.52);o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,W,H);
+ const ok=(x,y)=>{const X=x/Z|0,Y=y/Z|0;if(x<0||y<0||X<0||Y<0||X>=p.w||Y>=p.h)return 0;const v=Math.round(d[(Y*p.w+X)*4]/8);return v&&lum[v-1]>lo},on=new Set(),P=(x,y)=>{x=Math.round(x);y=Math.round(y);if(ok(x,y))on.add(y*W+x)},z=h.s/100,ox=W*h.x/100,cx=W/2+ox,hw=W*.24*z,cy=H*(p.id=='bang_13'?.23:.3)+h.y,arc=x=>((x+ox)/(W*.5))**2*H*.2;
  const band=(a,b,f,th)=>{for(let x=a;x<=b;x++){const n=th(x);for(let j=0;j<n;j++)P(cx+x,cy+arc(x)+f(x)+j)}},end=(x,a,b,t)=>Math.max(0,Math.min(t,Math.round(Math.min(x-a,b-x)*.8)+1));
  if(h.k=='wave'){const n=3,L=hw*2/n,A=5*z;band(-hw,hw,x=>{const u=((x+hw)%L)/L;return A*Math.sin(u*Math.PI)},x=>{const u=((x+hw)%L)/L;return Math.max(1,Math.round((2.6+2.6*Math.sin(u*Math.PI))*Math.min(1.4,z)))})}
  if(h.k=='ring'||h.k=='two'){const T=Math.max(2,Math.round(4.2*z));band(-hw*1.15,-hw*.18,()=>0,x=>end(x,-hw*1.15,-hw*.18,T));band(-hw*.02,hw*1.15,()=>0,x=>end(x,-hw*.02,hw*1.15,T))}
@@ -291,9 +291,9 @@ function face(c,k,mark){
  S.st.forEach((s,i)=>{for(const side of[0,1])if(on(s,side)){sticker(c,k,s,side);if(mark&&i==sel){const[w,h]=dims(s),a=wx(s.x,side)*k,b=wy(s.y)*k,W2=w*E()*k/2+6,H2=h*E()*k/2+6;c.strokeStyle='#d6336c';c.lineWidth=4;c.setLineDash([12,8]);c.strokeRect(a-W2,b-H2,W2*2,H2*2);c.setLineDash([])}}})}
 // ---------- 동물 귀: 앞머리와 같은 도트 칸에 맞춰 놓고, 머리와 닿는 쪽은 외곽선을 지워 머리색으로 잇는다
 const EARC=37.607,earC=new Map();
-function earOn(p){const F=PT[S.wear.front],b=F||PT.bang_12;if(!atlas||!b)return null;const col=colOf(p),key=[p.id,F?.id,col].join();let o=earC.get(key);if(o)return o;
+function earOn(p){const F=PT[S.wear.front],b0=F||PT.bang_12;if(!atlas||!b0)return null;const f14=v=>v*b0.G/14,bx=EARC-Math.ceil((EARC-f14(b0.x))*2)/2,b=b0.G==14?b0:{...b0,G:14,x:bx,y:Math.floor(f14(b0.y)),w:Math.ceil(f14(b0.w))+1,h:Math.ceil(f14(b0.h))+1};const col=colOf(p),key=[p.id,F?.id,col].join();let o=earC.get(key);if(o)return o;
  const rd=q=>{const d=atlas.getImageData(q.ax,q.ay,q.w,q.h).data;return(x,y)=>x>=0&&y>=0&&x<q.w&&y<q.h?Math.round(d[(y*q.w+x)*4]/8):0},lum=q=>q.p.map(h=>{const n=parseInt(h.slice(1),16);return((n>>16)+(n>>8&255)+(n&255))/3});
- const e=rd(p),r=PT.bang_12,R=rd(r),B0=rd(b),lb=lum(b),B=(x,y)=>{const v=F?B0(x,y):0;return v?lb[v-1]<=lb[b.m]*.7?1:2:0},top=(f,q,x)=>{for(let y=0;y<q.h;y++)if(f(x,y))return y+q.y;return null};
+ const e=rd(p),r=PT.bang_12,R=rd(r),src=rd(b0),lb=lum(b),B0=b==b0?src:(x,y)=>{let n=0,d=0,q=0;for(let j=0;j<4;j++)for(let i=0;i<4;i++){const v=src(Math.floor((x+b.x+(i+.5)/4)*14/b0.G-b0.x),Math.floor((y+b.y+(j+.5)/4)*14/b0.G-b0.y));if(v){n++;q=Math.max(q,v);if(lb[v-1]<=lb[b.m]*.7)d++}}return n<8?0:d>=5?1:q},B=(x,y)=>{const v=F?B0(x,y):0;return v?lb[v-1]<=lb[b.m]*.7?1:2:0},top=(f,q,x)=>{for(let y=0;y<q.h;y++)if(f(x,y))return y+q.y;return null};
  const c=Math.floor(EARC-b.x+.01),n=Math.round((EARC-b.x)*2)-1,hw=p.w>>1,L=x=>c-hw+x;let df=[];
  for(let x=0;x<=hw;x++){let any=0;for(let y=0;y<p.h;y++)any|=e(x,y);if(!any||hw-x>18)continue;for(const X of[L(x),n-L(x)]){const a=top(B0,b,X),q=top(R,r,Math.round(X+b.x-r.x));if(a!=null&&q!=null)df.push(a-q)}}
  df.sort((a,b)=>a-b);const dy=Math.round(p.y-b.y+(F?df[df.length>>1]||0:EAR0[p.id]||0)),G=new Map(),K=(x,y)=>x*1000+y,at=(x,y)=>G.get(K(x,y))||0,set=(x,y,v)=>G.set(K(x,y),v),keep=p.id=='ear_02'||p.id=='ear_05';
@@ -305,7 +305,7 @@ function earOn(p){const F=PT[S.wear.front],b=F||PT.bang_12;if(!atlas||!b)return 
   for(const[x,y]of gap)for(const[i,j]of N4)if(!at(x+i,y+j)&&!B(x+i,y+j))set(x+i,y+j,1);
   for(let t=0;t<3;t++){const f=[];for(let y=0;y<16;y++)for(let x=0;x<b.w;x++)if(B(x,y)==1&&!at(x,y)&&(!B(x,y-1)||!B(x,y-2)||!B(x-1,y)||!B(x+1,y)||!B(x-2,y)||!B(x+2,y))&&N8.some(([i,j])=>at(x+i,y+j)>1)&&N8.every(([i,j])=>at(x+i,y+j)||B(x+i,y+j)))f.push([x,y]);for(const[x,y]of f)set(x,y,5)}}
  // 안쪽 끝에 뾰족하게 남은 살 한 칸은 그대로 외곽선으로
- {const E0=(x,y)=>!at(x,y)&&!B(x,y);for(const[k,v]of[...G]){const x=Math.round(k/1000),y=k-x*1000;if(v>1&&E0(x,y-1)&&(E0(x-1,y)||E0(x+1,y)))set(x,y,1)}}
+ {const E0=(x,y)=>!at(x,y)&&!B(x,y);for(const[k,v]of[...G]){const x=Math.round(k/1000),y=k-x*1000;if(v>1&&E0(x,y-1))set(x,y,1)}}
  // 끊긴 외곽선 잇기: 귀 둘레에서 바깥과 바로 맞닿은 칸
  {const f=[];for(let y=-32;y<18;y++)for(let x=-14;x<b.w+14;x++){if(at(x,y)||B(x,y))continue;let c4=0,nr=0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const v=at(x+i,y+j);if(v>1||!v&&B(x+i,y+j)==2)c4=1}for(let j=-2;j<3&&!nr;j++)for(let i=-2;i<3;i++)if(at(x+i,y+j)>1)nr=1;if(c4&&nr)f.push([x,y])}for(const[x,y]of f)set(x,y,1)}
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const k of G.keys()){const x=Math.round(k/1000),y=k-x*1000;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
